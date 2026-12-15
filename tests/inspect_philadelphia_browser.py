@@ -24,5 +24,21 @@ with sync_playwright() as p:
     }""")
     print(json.dumps({"public_chart_marks":public_marks}))
     print(json.dumps({"public_chart_structure":page.evaluate("""() => ({svg:document.querySelectorAll('svg').length,rect:document.querySelectorAll('svg rect').length,canvas:document.querySelectorAll('canvas').length,table:document.querySelectorAll('table').length,inputs:Array.from(document.querySelectorAll('input')).map(n=>({type:n.type,value:n.value,aria:n.getAttribute('aria-label'),min:n.min,max:n.max}))})""")}))
+    # Tableau's public accessibility navigation exposes the same plotted marks
+    # to keyboard users. Do not request underlying case-level data.
+    try:
+        chart=page.locator('[aria-label*="Bar chart of Week of Event Date count"]').first
+        chart.focus()
+        page.keyboard.press("Enter")
+        def focused_mark():
+            return page.evaluate("""() => {let a=document.activeElement;return {tag:a?.tagName,aria:a?.getAttribute('aria-label'),text:a?.innerText?.slice(0,500),role:a?.getAttribute('role'),active:a?.getAttribute('aria-activedescendant'),live:Array.from(document.querySelectorAll('[aria-live]')).map(n=>n.innerText).filter(Boolean).slice(0,8)}}""")
+        marks=[focused_mark()]
+        for _ in range(260):
+            page.keyboard.press("ArrowRight")
+            m=focused_mark()
+            if m!=marks[-1]:marks.append(m)
+        print(json.dumps({"public_keyboard_marks":marks[:270]}))
+        page.keyboard.press("Escape")
+    except Exception as e: print(json.dumps({"keyboard_access_error":str(e)[:300]}))
     page.screenshot(path="philadelphia-public-dashboard.png",full_page=True)
     browser.close()
