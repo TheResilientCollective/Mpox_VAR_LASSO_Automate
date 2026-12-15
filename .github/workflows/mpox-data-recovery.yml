@@ -66,3 +66,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tests/reconcile_surveillance.py
+  native-dashboard-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python -u tests/verify_native_dashboard.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpox-native-parity-screenshots
+          path: mpox-*.png
