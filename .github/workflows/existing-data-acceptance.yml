@@ -1,0 +1,15 @@
+name: Existing mpox data acceptance
+on:
+  push:
+    branches: ['staging/mpox-data-recovery']
+    paths: ['tests/verify_existing_data_release.py','.github/workflows/existing-data-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tests/verify_existing_data_release.py
