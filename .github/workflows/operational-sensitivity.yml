@@ -2,7 +2,7 @@ name: Operational sensitivity validation
 on:
   push:
     branches: [staging/native-var-recovery]
-    paths: ['tests/operational_sensitivity.R','.github/workflows/operational-sensitivity.yml']
+    paths: ['tests/operational_sensitivity.R','tests/operational_data_replay.R','.github/workflows/operational-sensitivity.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,5 +22,22 @@ jobs:
         if: always()
         with:
           name: historical-sensitivity
+          path: operational-validation/
+          if-no-files-found: warn
+  operational:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - run: Rscript --vanilla install_reference.R
+      - run: Rscript --vanilla tests/operational_data_replay.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operational-replay
           path: operational-validation/
           if-no-files-found: warn
