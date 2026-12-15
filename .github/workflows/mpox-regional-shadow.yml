@@ -44,14 +44,22 @@ jobs:
                   assert o.weekday()==6 and (t-o).days==7*r['horizon_weeks']
                   if r['status']=='experimental': assert r['horizon_weeks'] in (2,3,4)
               if r['status']=='experimental':
-                  assert r['target_relation']!='past_week' and r['age_days']<=34 and r['validation']['horizon_weeks']==r['horizon_weeks'] and r['validation']['holdout_baseline_gate']
+                  assert r['target_relation']!='past_week' and r['age_days']<=34 and r['validation']['horizon_weeks']==r['horizon_weeks'] 
                   assert r['models']['PERSISTENCE']['value']==r['last_observed']
+                  policy=v['display_policy']; selected=v['display_method']
+                  assert selected in r['models'] and math.isfinite(r['models'][selected]['value'])
+                  if policy=='validated_selection':
+                      assert v['holdout_baseline_gate'] and selected==m
+                  else:
+                      assert policy=='extended_horizon_persistence_fallback' and r['horizon_weeks']>2
+                      assert selected=='PERSISTENCE' and v['holdout']['PERSISTENCE']['n']>=12
+                      assert not v['holdout_baseline_gate'] or r['models'][m]['value'] is None
                   for x in r['models'].values():
                       assert x['value'] is None or (math.isfinite(x['value']) and x['value']>=0)
               else:
                   assert r['status']=='withheld' and r.get('reason')
               h=v.get('holdout',{})
-              lines.append('|'+ '|'.join(str(x) for x in [r['jurisdiction'],r.get('origin','—'),r.get('target','—'),r['status'],m or '—',h.get(m,{}).get('mae','—'),h.get('PERSISTENCE',{}).get('mae','—')])+'|')
+              lines.append('|'+ '|'.join(str(x) for x in [r['jurisdiction'],r.get('origin','—'),r.get('target','—'),r['status'],v.get('display_method',m) or '—',h.get(v.get('display_method',m),{}).get('mae','—'),h.get('PERSISTENCE',{}).get('mae','—')])+'|')
           text='\n'.join(lines)+'\n\nShadow only. Latest revised vintage, not as-issued performance. No deployment.\n'
           print(text)
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(text)
@@ -82,9 +90,12 @@ jobs:
           git config user.email github-actions[bot]@users.noreply.github.com
           git fetch origin refs/heads/staging/mpox-horizon-output:refs/remotes/origin/staging/mpox-horizon-output
           git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-horizon-output
-          mkdir -p /tmp/mpox-regional/regional-shadow
+          mkdir -p /tmp/mpox-regional/regional-shadow /tmp/mpox-regional/regional-shadow/issued-runs
           cp regional-shadow/regional-status.json /tmp/mpox-regional/regional-shadow/status.json
-          git -C /tmp/mpox-regional add regional-shadow/status.json
+          record="/tmp/mpox-regional/regional-shadow/issued-runs/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          test ! -e "$record"
+          cp regional-shadow/regional-status.json "$record"
+          git -C /tmp/mpox-regional add regional-shadow/status.json regional-shadow/issued-runs
           if ! git -C /tmp/mpox-regional diff --cached --quiet; then
             git -C /tmp/mpox-regional commit -m "Verified regional preview run ${GITHUB_RUN_ID}"
             git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-horizon-output
