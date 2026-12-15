@@ -9,11 +9,11 @@ def inspect(browser,url,width,height,name):
     page.on("pageerror",lambda e:errors.append(str(e)))
     response=page.goto(url,wait_until="domcontentloaded",timeout=60000)
     assert response and response.ok,(url,response.status if response else None)
-    page.locator(".virus-card.card .card-title").first.wait_for(state="visible",timeout=60000)
+    page.locator(".virus-card.card:not(.mpox-model-card) .card-title").first.wait_for(state="visible",timeout=60000)
     page.locator(".dashboard-footer").wait_for(state="visible",timeout=30000)
-    titles=page.locator(".virus-card.card .card-title").all_text_contents()
+    titles=page.locator(".virus-card.card:not(.mpox-model-card) .card-title").all_text_contents()
     details=page.evaluate("""() => {
-        const cards=[...document.querySelectorAll('.virus-card.card')];
+        const cards=[...document.querySelectorAll('.virus-card.card:not(.mpox-model-card)')];
         return {cardCount:cards.length,cardFont:getComputedStyle(cards[0]).fontFamily,
           titleFont:getComputedStyle(cards[0].querySelector('.card-title')).fontSize,
           gridColumns:getComputedStyle(document.querySelector('.virus-cards-section')).gridTemplateColumns,
