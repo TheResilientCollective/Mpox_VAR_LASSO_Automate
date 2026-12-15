@@ -1,0 +1,25 @@
+name: Recover exact predictor source history
+on:
+  push:
+    branches: [staging/native-var-recovery]
+    paths: ['tests/recover_cdc_predictor_history.py','.github/workflows/predictor-source-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl
+      - run: python -u tests/recover_cdc_predictor_history.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: predictor-source-audit
+          path: predictor-source-audit/
+          if-no-files-found: warn
