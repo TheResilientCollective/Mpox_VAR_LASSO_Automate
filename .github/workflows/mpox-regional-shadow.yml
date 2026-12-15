@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: mpox-regional-shadow
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   regional-shadow:
     runs-on: ubuntu-latest
@@ -41,9 +41,10 @@ jobs:
               m=v.get('selected_candidate')
               if 'origin' in r:
                   o,t=map(dt.date.fromisoformat,(r['origin'],r['target']))
-                  assert o.weekday()==6 and (t-o).days==14
+                  assert o.weekday()==6 and (t-o).days==7*r['horizon_weeks']
+                  if r['status']=='experimental': assert r['horizon_weeks'] in (2,3,4)
               if r['status']=='experimental':
-                  assert r['target_relation']!='past_week' and r['age_days']<=20
+                  assert r['target_relation']!='past_week' and r['age_days']<=34 and r['validation']['horizon_weeks']==r['horizon_weeks'] and r['validation']['holdout_baseline_gate']
                   assert r['models']['PERSISTENCE']['value']==r['last_observed']
                   for x in r['models'].values():
                       assert x['value'] is None or (math.isfinite(x['value']) and x['value']>=0)
@@ -74,16 +75,17 @@ jobs:
                   obs=r['observations']
                   assert len(obs)==16 and obs[-1]['date']==r['origin'] and obs[-1]['cases']==r['last_observed']
           d['validation_status']='passed_regional_contract_checks'
+          d['run_id']=__import__('os').environ['GITHUB_RUN_ID']
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
           git config user.name mpox-regional-ci
           git config user.email github-actions[bot]@users.noreply.github.com
-          git fetch origin refs/heads/staging/mpox-regional-output:refs/remotes/origin/staging/mpox-regional-output
-          git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-regional-output
+          git fetch origin refs/heads/staging/mpox-horizon-output:refs/remotes/origin/staging/mpox-horizon-output
+          git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-horizon-output
           mkdir -p /tmp/mpox-regional/regional-shadow
           cp regional-shadow/regional-status.json /tmp/mpox-regional/regional-shadow/status.json
           git -C /tmp/mpox-regional add regional-shadow/status.json
           if ! git -C /tmp/mpox-regional diff --cached --quiet; then
             git -C /tmp/mpox-regional commit -m "Verified regional preview run ${GITHUB_RUN_ID}"
-            git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-regional-output
+            git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-horizon-output
           fi
