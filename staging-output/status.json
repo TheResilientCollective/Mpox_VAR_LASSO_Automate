@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "stage": "staging",
+  "publishable": false,
+  "status": "withheld",
+  "reason": "No verified staging run yet",
+  "observations": [],
+  "models": []
+}
