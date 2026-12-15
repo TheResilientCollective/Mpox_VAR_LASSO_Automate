@@ -48,7 +48,11 @@ g <- d[!(d$Jurisdiction=="Illinois" & d$date_week_start=="2026-12-06"),]
 q <- prepare_reference(g,"2026-12-14")
 stopifnot(q$origin==as.Date("2026-11-29"),q$target==as.Date("2026-12-13"),
           all(is.finite(q$train$Illinois)))
-cat("Calendar and missingness regression checks passed\n")
+tampered <- p; names(tampered$train)[names(tampered$train)=="Philadelphia"] <- "Texas"
+expect_error(run_reference(tampered),"Scientific predictor contract mismatch")
+tampered <- p; tampered$future$SanDiego[1] <- 0
+expect_error(run_reference(tampered),"Invalid prospective training/future contract")
+cat("Calendar, missingness and fixed predictor regression checks passed\n")
 if ("--full" %in% commandArgs(trailingOnly=TRUE)) {
   res <- run_reference(p)
   stopifnot(nrow(res$forecasts)==5L, all(res$forecasts$method==METHODS),
