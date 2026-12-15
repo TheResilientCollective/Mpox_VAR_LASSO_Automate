@@ -16,3 +16,26 @@ jobs:
           python-version: '3.11'
       - run: pip install tableauscraper
       - run: python -u tests/probe_philadelphia.py
+  observations-bootstrap:
+    if: github.ref == 'refs/heads/staging/mpox-data-recovery'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/bootstrap_staging_observations.py
+      - name: Initialize isolated feed only if empty
+        run: |
+          git config user.name 'mpox-staging-ci'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git fetch origin refs/heads/staging/mpox-output:refs/remotes/origin/staging/mpox-output
+          git worktree add --detach /tmp/mpox-bootstrap refs/remotes/origin/staging/mpox-output
+          if python3 -c 'import json; d=json.load(open("/tmp/mpox-bootstrap/staging-output/status.json")); raise SystemExit(0 if not d.get("observations") else 1)'; then
+            cp staging-output/status.json /tmp/mpox-bootstrap/staging-output/status.json
+            git -C /tmp/mpox-bootstrap add staging-output/status.json
+            git -C /tmp/mpox-bootstrap commit -m "Verified public observations and independent persistence baseline"
+            git -C /tmp/mpox-bootstrap push origin HEAD:refs/heads/staging/mpox-output
+          else
+            echo "Nonempty staging feed already exists; no overwrite."
+          fi
