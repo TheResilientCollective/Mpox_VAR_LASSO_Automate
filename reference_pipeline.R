@@ -119,7 +119,7 @@ run_reference <- function(prepared) {
   list(forecasts=out, var_coefficients=var_fit$df_coeffs)
 }
 
-write_reference <- function(prepared, result, input_file, output_dir) {
+write_reference <- function(prepared, result, input_file, output_dir, source_release_id="synthetic_test") {
   dir.create(output_dir, recursive=TRUE, showWarnings=FALSE)
   d <- prepared$data
   d <- d[d$Jurisdiction=="SanDiego" & !is.na(d$Cases),]
@@ -143,7 +143,9 @@ write_reference <- function(prepared, result, input_file, output_dir) {
   write.csv(coeff,file.path(output_dir,"var_coefficients.csv"),row.names=FALSE,na="")
   summary <- list(status="staging_unvalidated", publishable=FALSE,
     model_revision=REFERENCE_SHA, input_sha256=digest::digest(file=input_file, algo="sha256"),
+    source_release_id=source_release_id,
     as_of=as.character(prepared$as_of), forecast_origin_date=as.character(prepared$origin),
+    target_relation_to_issue=if (prepared$target > prepared$as_of) "future_week" else "current_week",
     forecast_date=as.character(prepared$target), horizon_weeks=2L,
     training_start=as.character(min(prepared$train$date_week_start)),
     training_weeks=nrow(prepared$train), jurisdictions=list("SanDiego"),
