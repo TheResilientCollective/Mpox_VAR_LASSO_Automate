@@ -80,7 +80,7 @@ load_reference <- function() {
   for (p in c("tidyr","tibble","forecast","BigVAR","mpath","dplyr"))
     suppressPackageStartupMessages(library(p, character.only=TRUE))
   suppressPackageStartupMessages(library(MpoxTimeSeriesForecastingSD))
-  sha <- utils::packageDescription("MpoxTimeSeriesForecastingSD", fields="RemoteSha")
+  sha <- utils::packageDescription("MpoxTimeSeriesForecastingSD", fields="ReferenceCommit")
   if (length(sha)!=1L || is.na(sha) || !identical(as.character(sha), REFERENCE_SHA))
     stop("Reference package not installed from pinned research SHA")
 }
