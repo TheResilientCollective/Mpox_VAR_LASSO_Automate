@@ -1,0 +1,830 @@
+{
+  "schema_version": 1,
+  "stage": "regional_shadow",
+  "publishable": false,
+  "as_of": "2026-12-14",
+  "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
+  "commit": "3f0867ee1df31075fa7e1af8975457240923bc5b",
+  "run_id": "49472383180",
+  "artifact_id": "16847634285",
+  "artifact_sha256": "47c061a49d92e19ab697c80233a8674b2efd918ea693c20d970e57dec8297265",
+  "source_sha256": {
+    "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
+    "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
+  },
+  "validation_status": "passed_regional_contract_checks",
+  "publication_note": "Bootstrap projection from successful archived run; source checksums and observation windows independently checked against its artifact. Automated refresh supersedes this bootstrap.",
+  "regions": [
+    {
+      "jurisdiction": "SanDiego",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 8,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 7
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 3
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 6
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 20
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 13
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 14
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 6
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 8
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "ARIMA",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "ARIMA": {
+            "mae": 2.33921711
+          },
+          "PERSISTENCE": {
+            "mae": 2.54166667
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 8,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 10.25,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 8.11838414,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 5.55558405,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "LA",
+      "status": "withheld",
+      "origin": "2026-11-22",
+      "target": "2026-12-06",
+      "last_observed": 2,
+      "observations": [
+        {
+          "date": "2026-08-09",
+          "cases": 2
+        },
+        {
+          "date": "2026-08-16",
+          "cases": 3
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 5
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 8
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 6
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 15
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 11
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 8
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 9
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 10
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 7
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 9
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 2
+        }
+      ],
+      "target_relation": "past_week",
+      "reason": "Stale target or source",
+      "validation": {
+        "selected_candidate": "MEAN4",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "MEAN4": {
+            "mae": 2.22916667
+          },
+          "PERSISTENCE": {
+            "mae": 2.5
+          }
+        }
+      },
+      "models": []
+    },
+    {
+      "jurisdiction": "Washington",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "MEAN4",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "MEAN4": {
+            "mae": 0.66666667
+          },
+          "PERSISTENCE": {
+            "mae": 0.66666667
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 1,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.53103517,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 1.40522876,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "Texas",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 1
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 1
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 4
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 1
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "PERSISTENCE": {
+            "mae": 1.33333333
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 1,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.87985114,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 0.75824924,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "Illinois",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 1
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 5
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 7
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 9
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 6
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "PERSISTENCE": {
+            "mae": 2.08333333
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 1,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 0.55826708,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "Florida",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 5
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 4
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 3
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 3
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 3
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 3
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 2
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 2
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 2
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 2
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "PERSISTENCE": {
+            "mae": 1.29166667
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 1,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.93658126,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 1.42355015,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "Georgia",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 0
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 9
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "PERSISTENCE": {
+            "mae": 2.25
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 0,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.65588626,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 0.71713591,
+          "reason": null
+        }
+      }
+    },
+    {
+      "jurisdiction": "NewYorkCity",
+      "status": "experimental",
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "last_observed": 0,
+      "observations": [
+        {
+          "date": "2026-08-16",
+          "cases": 5
+        },
+        {
+          "date": "2026-08-23",
+          "cases": 5
+        },
+        {
+          "date": "2026-08-30",
+          "cases": 6
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 15
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 9
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 10
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 6
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 7
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 8
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 7
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 5
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 9
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 8
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 7
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        }
+      ],
+      "target_relation": "current_week",
+      "reason": "Experimental current-week estimate only",
+      "validation": {
+        "selected_candidate": "AR_LASSO",
+        "holdout_baseline_gate": true,
+        "holdout": {
+          "AR_LASSO": {
+            "mae": 2.66972902
+          },
+          "PERSISTENCE": {
+            "mae": 3
+          }
+        }
+      },
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 6,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 3.95391329,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 4.02611476,
+          "reason": null
+        }
+      }
+    }
+  ]
+}
