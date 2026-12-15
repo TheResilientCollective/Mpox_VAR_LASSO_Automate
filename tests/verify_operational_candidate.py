@@ -1,8 +1,8 @@
 from playwright.sync_api import sync_playwright
-import json, datetime as dt
+import json, datetime as dt, os
 from zoneinfo import ZoneInfo
-PROD="https://mpox.ili.resilienthub.org/"
-STAGING="https://deploy-preview-58--resilienthub-forecasts.netlify.app/"
+PROD=os.getenv("BASELINE_URL","https://mpox.ili.resilienthub.org/")
+STAGING=os.getenv("TARGET_URL","https://deploy-preview-58--resilienthub-forecasts.netlify.app/")
 FEED="https://raw.githubusercontent.com/TheResilientCollective/Mpox_VAR_LASSO_Automate/operational/mpox-basic-output/staging-output/status.json"
 def inspect(page,url):
     errors=[]
