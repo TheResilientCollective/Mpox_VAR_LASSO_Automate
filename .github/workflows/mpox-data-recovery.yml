@@ -98,3 +98,9 @@ jobs:
         with:
           name: mpox-progressive-disclosure
           path: mpox-details-*.png
+  legacy-zero-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tests/replay_legacy_zero.py
