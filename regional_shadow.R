@@ -131,9 +131,24 @@ run_region <- function(data,j) {
   if(any(data$Jurisdiction==j & data$date_week_start>=target & !is.na(data$Cases))) {info$reason <- "Target or later observation already present"; return(info)}
   if(target<issue) {info$reason <- "Stale target or source"; return(info)}
   info$models <- setNames(lapply(candidates,function(m)predict_one(z,j,m,horizon)),candidates)
-  if(!isTRUE(info$validation$holdout_baseline_gate) || !is.finite(info$models[[info$validation$selected_candidate]]$value)) {info$reason <- "Horizon-specific validation or selected model failed"; return(info)}
+  candidate <- info$validation$selected_candidate
+  passed <- isTRUE(info$validation$holdout_baseline_gate) &&
+    !is.null(candidate) && isTRUE(is.finite(info$models[[candidate]]$value))
+  # Predeclared operational fallback, not a second model-selection attempt on holdout.
+  # Only extended horizons; never call a fallback a holdout-winning model.
+  if(!passed && horizon>2L &&
+     isTRUE(info$validation$holdout[["PERSISTENCE"]]$n>=12L) &&
+     isTRUE(is.finite(info$models[["PERSISTENCE"]]$value))) {
+    info$validation$display_method <- "PERSISTENCE"
+    info$validation$display_policy <- "extended_horizon_persistence_fallback"
+  } else if(!passed) {
+    info$reason <- "Horizon-specific validation or selected model failed"; return(info)
+  } else {
+    info$validation$display_method <- candidate
+    info$validation$display_policy <- "validated_selection"
+  }
   info$status <- "experimental"
-  info$reason <- "Shadow only; source semantics, as-issued performance and public promotion not certified"
+  info$reason <- if(info$validation$display_policy=="extended_horizon_persistence_fallback") "Experimental persistence fallback for reporting delay; selected model did not pass validation" else "Shadow only; source semantics, as-issued performance and public promotion not certified"
   info
 }
 sd <- snapshot("sd","california/mpox_sd_weekly_basic.csv")
