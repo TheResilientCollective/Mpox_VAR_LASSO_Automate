@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 import json
-URL="https://deploy-preview-57--resilienthub-forecasts.netlify.app/"
+URL="https://deploy-preview-57--resilienthub-forecasts.netlify.app/?details=1"
 FEED="https://raw.githubusercontent.com/TheResilientCollective/Mpox_VAR_LASSO_Automate/staging/mpox-output/staging-output/status.json"
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
