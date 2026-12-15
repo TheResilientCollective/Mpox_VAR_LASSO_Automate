@@ -10,9 +10,19 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":390,"height":844})
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
+    def log_feed(resp):
+        if "staging-output/status.json" in resp.url or "/mpox-reference/data.json" in resp.url:
+            try:
+                j=resp.json(); print("Browser fetched",resp.status,"run",j.get("run_id"),"latest",j.get("observations",[])[-1:] )
+            except Exception as e: print("Feed response diagnostic",resp.status,str(e)[:200])
+    page.on("response",log_feed)
     response=page.goto(PREVIEW,wait_until="domcontentloaded",timeout=60000)
     assert response and response.ok
     page.wait_for_function("document.querySelector('#status').textContent.includes('No public forecast is approved')",timeout=30000)
+    page.screenshot(path="staging-mobile.png",full_page=True)
+    print("Backend run:",d.get("run_id"),"Backend latest:",d["observations"][-1])
+    print("Browser status:",page.locator("#status").inner_text(),"Browser summary:",page.locator("#summary").inner_text(),"Browser provenance:",page.locator("#provenance").inner_text())
+    page.wait_for_function("(day)=>document.querySelector('#summary').textContent.includes(day)",arg=d["observations"][-1]["date"],timeout=15000)
     assert page.locator("h1").inner_text()=="Mpox in San Diego"
     assert d["observations"][-1]["date"] in page.locator("#summary").inner_text()
     assert str(d["observations"][-1]["cases"]) in page.locator("#summary").inner_text()
