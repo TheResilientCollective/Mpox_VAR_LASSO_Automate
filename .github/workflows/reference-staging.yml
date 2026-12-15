@@ -29,6 +29,10 @@ jobs:
         run: Rscript --vanilla install_reference.R
       - name: Five-model prospective smoke
         run: Rscript --vanilla tests/reference_regression.R --full
+      - name: Reproduce paper with recovered workbook
+        run: Rscript --vanilla tests/paper_reproduction.R
+      - name: Native simulator contract with actual historical data
+        run: Rscript --vanilla tests/reference_native_entrypoint.R
       - name: Run shadow models on current public data
         run: Rscript --vanilla staging_live.R
       - name: Verify staging data contract
@@ -57,8 +61,6 @@ jobs:
           git -C /tmp/mpox-output add staging-output/status.json
           git -C /tmp/mpox-output diff --cached --quiet || git -C /tmp/mpox-output commit -m "Staging-only model status $GITHUB_RUN_ID"
           git -C /tmp/mpox-output push origin HEAD:refs/heads/staging/mpox-output
-      - name: Reproduce paper with recovered workbook
-        run: Rscript --vanilla tests/paper_reproduction.R
   public-source-audit:
     if: github.event_name != 'pull_request' || github.head_ref == 'staging/mpox-reference-v2'
     runs-on: ubuntu-latest
