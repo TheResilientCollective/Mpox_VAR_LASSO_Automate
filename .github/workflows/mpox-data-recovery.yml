@@ -39,3 +39,19 @@ jobs:
           else
             echo "Nonempty staging feed already exists; no overwrite."
           fi
+  frontend-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python tests/verify_staging_frontend.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpox-staging-mobile
+          path: staging-mobile.png
