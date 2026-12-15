@@ -1,0 +1,18 @@
+name: Mpox data recovery
+on:
+  push:
+    branches: ['staging/mpox-data-recovery']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install tableauscraper
+      - run: python -u tests/probe_philadelphia.py
