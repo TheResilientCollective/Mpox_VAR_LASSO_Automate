@@ -3,7 +3,7 @@
 # the original rolling mean values, but dates are assigned to the right edge
 # (last observed week), not the middle of the window.
 native_panel <- function(data, jurisdictions, as_of, roll_window=4L, min_weeks=80L) {
-  stopifnot(length(jurisdictions)>=2L,!anyDuplicated(jurisdictions),
+  stopifnot(length(jurisdictions)>=1L,!anyDuplicated(jurisdictions),
             length(as_of)==1L,!is.na(as_of),roll_window>=1L)
   data <- data[data$Jurisdiction %in% jurisdictions,c("Jurisdiction","date_week_start","Cases")]
   data$date_week_start <- as.Date(data$date_week_start)
@@ -27,7 +27,10 @@ native_panel <- function(data, jurisdictions, as_of, roll_window=4L, min_weeks=8
     panel[[j]] <- d$Cases[match(dates,d$date_week_start)]
   }
   bad <- which(!complete.cases(panel))
-  if(length(bad))panel <- panel[seq.int(max(bad)+1L,nrow(panel)),,drop=FALSE]
+  if(length(bad)) {
+    if(max(bad)>=nrow(panel))stop("No complete terminal panel")
+    panel <- panel[seq.int(max(bad)+1L,nrow(panel)),,drop=FALSE]
+  }
   stopifnot(nrow(panel)>=min_weeks+roll_window-1L,
             !anyNA(panel),all(diff(as.integer(panel$date_week_start))==7L),
             tail(panel$date_week_start,1)==origin)
