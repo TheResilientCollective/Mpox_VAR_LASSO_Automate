@@ -2,6 +2,7 @@
 Keep raw flags, exact geography and source vintage, and reconcile against the workbook.
 """
 import csv, datetime as dt, hashlib, io, json, pathlib, urllib.parse, urllib.request
+from decimal import Decimal
 from collections import Counter
 from openpyxl import load_workbook
 OUT=pathlib.Path("predictor-source-audit");OUT.mkdir(exist_ok=True)
@@ -20,11 +21,13 @@ def query(where,select=None):
     return rows,hashlib.sha256(b).hexdigest(),modified
 labels,_,_=query("year >= '2023' AND (lower(label) like '%mpox%' OR lower(label) like '%monkeypox%')","distinct label")
 print("Exact source labels",labels,flush=True)
-names={"NEW YORK CITY":"NewYorkCity","GEORGIA":"Georgia","ILLINOIS":"Illinois","NEW JERSEY":"NewJersey","COLORADO":"Colorado","MASSACHUSETTS":"Massachusetts","OHIO":"Ohio","NEW YORK (EXCLUDING NEW YORK CITY)":"NewYork"}
+names={"NEW YORK CITY":"NewYorkCity","GEORGIA":"Georgia","ILLINOIS":"Illinois","NEW JERSEY":"NewJersey","COLORADO":"Colorado","MASSACHUSETTS":"Massachusetts","OHIO":"Ohio","NEW YORK (EXCLUDING NEW YORK CITY)":"NewYork","NEW YORK":"NewYork"}
 rows,sha,modified=query("year between '2023' and '2026' AND (lower(label) like '%mpox%' OR lower(label) like '%monkeypox%')")
 (OUT/"cdc_raw.json").write_text(json.dumps(rows))
 print("CDC rows:",len(rows),"response sha256:",sha,"Last-Modified:",modified,flush=True)
 print("Reporting areas:",sorted({r.get("states","") for r in rows}),flush=True)
+print("Source years:",dict(Counter(r["year"] for r in rows)),flush=True)
+print("NY geography labels:",sorted({(r.get("states",""),str(r.get("location1",""))) for r in rows if r.get("states","").upper().startswith("NEW YORK")}),flush=True)
 # CDC MMWR week 1 contains Jan 4; Sunday starts the week.
 def week_start(y,w):
     jan4=dt.date(y,1,4); first=jan4-dt.timedelta(days=(jan4.weekday()+1)%7)
@@ -35,8 +38,14 @@ for r in rows:
     if not j:continue
     flag=r.get("m1_flag") or ""
     v=r.get("m1")
-    count=int(v) if v is not None and flag in ("","-") else (0 if flag=="-" and v is None else None)
-    if count is not None and count<0:raise ValueError("negative count")
+    count=None
+    if v is not None and flag=="":
+        n=Decimal(str(v))
+        if not n.is_finite() or n<0 or n!=n.to_integral_value():raise ValueError("Invalid case count")
+        count=int(n)
+    elif flag=="-":
+        if v is not None and Decimal(str(v))!=0:raise ValueError("Conflicting no-case flag")
+        count=0
     records.append({"Jurisdiction":j,"date_week_start":str(week_start(int(r["year"]),int(r["week"]))),"Cases":count,"m1_flag":flag,"label":r["label"],"source":"CDC NNDSS current report-week"})
 keys=Counter((r["Jurisdiction"],r["date_week_start"]) for r in records)
 if any(n>1 for n in keys.values()):raise RuntimeError("Ambiguous source keys: "+str([k for k,n in keys.items() if n>1][:10]))
