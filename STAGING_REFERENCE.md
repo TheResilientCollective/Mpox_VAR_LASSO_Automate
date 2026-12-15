@@ -42,9 +42,10 @@ the adjusted cumulative-difference public CDC product is not automatically
 acceptable. Source vintages and raw flags must be retained upstream, and the
 input must be frozen as of the run date. A declaration is not proof of provenance.
 
-Runtime parameters (example only; not a claim about data availability):
+Runtime parameters (example only; not a claim about data availability). The entry
+point verifies the declared SHA256 before and after execution:
 ```json
-{"as_of":"2026-12-14","input_semantics":"raw_weekly_counts"}
+{"as_of":"2026-12-14","input_semantics":"raw_weekly_counts","source_release_id":"example-snapshot","input_sha256":"<actual SHA256 of CSV>"}
 ```
 
 Common origin is the oldest latest completed week among all 11 series.
