@@ -1,0 +1,15 @@
+name: December 9 exact artifact recovery
+on:
+  push:
+    branches: [audit/mpox-dec9-exact-replay]
+    paths: ['tests/dec9_archive_audit.py','.github/workflows/mpox-dec9-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tests/dec9_archive_audit.py
