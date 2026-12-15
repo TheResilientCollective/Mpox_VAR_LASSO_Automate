@@ -1,0 +1,320 @@
+{
+  "status": "experimental_not_publishable",
+  "as_of": "2026-12-14",
+  "origin": "2026-11-29",
+  "target": "2026-12-13",
+  "target_relation": "current_or_past_week",
+  "source_sha256": {
+    "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
+    "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
+  },
+  "current_independent_estimates": {
+    "persistence": 8,
+    "mean4": 10.25,
+    "sklearn_ar_lasso": 8.03598,
+    "poisson_ar_ridge": 5.59895,
+    "fixed_arima101": 6.09198,
+    "var9_mixed_source": 8.15358
+  },
+  "metrics": {
+    "paper_dates_independent": {
+      "persistence": {
+        "n": 45,
+        "mae": 1.0667,
+        "rmse": 1.6193,
+        "bias": -0.1778,
+        "slope_mae": 1.875,
+        "slope_rmse": 2.4622,
+        "slope_bias": -1.8125
+      },
+      "mean4": {
+        "n": 45,
+        "mae": 1.2111,
+        "rmse": 1.6321,
+        "bias": -0.1556,
+        "slope_mae": 2.2969,
+        "slope_rmse": 2.7909,
+        "slope_bias": -2.1719
+      },
+      "sklearn_ar_lasso": {
+        "n": 45,
+        "mae": 1.1761,
+        "rmse": 1.6295,
+        "bias": -0.0904,
+        "slope_mae": 1.9809,
+        "slope_rmse": 2.4753,
+        "slope_bias": -1.8942
+      },
+      "poisson_ar_ridge": {
+        "n": 45,
+        "mae": 1.0979,
+        "rmse": 1.5103,
+        "bias": -0.3476,
+        "slope_mae": 2.1968,
+        "slope_rmse": 2.695,
+        "slope_bias": -2.1681
+      },
+      "fixed_arima101": {
+        "n": 45,
+        "mae": 1.0764,
+        "rmse": 1.4867,
+        "bias": -0.2904,
+        "slope_mae": 2.2565,
+        "slope_rmse": 2.6648,
+        "slope_bias": -2.1826
+      },
+      "var11": {
+        "n": 45,
+        "mae": 1.3563,
+        "rmse": 1.7651,
+        "bias": -0.0003,
+        "slope_mae": 1.9884,
+        "slope_rmse": 2.3234,
+        "slope_bias": -1.1704
+      },
+      "var10_no_phl": {
+        "n": 45,
+        "mae": 1.347,
+        "rmse": 1.7588,
+        "bias": 0.0049,
+        "slope_mae": 1.9562,
+        "slope_rmse": 2.3005,
+        "slope_bias": -1.1384
+      },
+      "var9_no_phl_la": {
+        "n": 45,
+        "mae": 1.4136,
+        "rmse": 1.828,
+        "bias": 0.066,
+        "slope_mae": 2.0996,
+        "slope_rmse": 2.5033,
+        "slope_bias": -1.3347
+      },
+      "var10_no_il": {
+        "n": 45,
+        "mae": 1.3201,
+        "rmse": 1.8217,
+        "bias": 0.1894,
+        "slope_mae": 1.7414,
+        "slope_rmse": 2.2294,
+        "slope_bias": -1.4385
+      }
+    },
+    "local_2025_26": {
+      "persistence": {
+        "n": 100,
+        "mae": 1.23,
+        "rmse": 2.512,
+        "bias": -0.13,
+        "slope_mae": 6,
+        "slope_rmse": 8.9163,
+        "slope_bias": -5.2143
+      },
+      "mean4": {
+        "n": 100,
+        "mae": 1.185,
+        "rmse": 2.4068,
+        "bias": -0.35,
+        "slope_mae": 6.0714,
+        "slope_rmse": 8.9113,
+        "slope_bias": -5.6161
+      },
+      "sklearn_ar_lasso": {
+        "n": 100,
+        "mae": 1.1869,
+        "rmse": 2.454,
+        "bias": -0.1655,
+        "slope_mae": 5.7708,
+        "slope_rmse": 8.6109,
+        "slope_bias": -5.2062
+      },
+      "poisson_ar_ridge": {
+        "n": 100,
+        "mae": 1.4602,
+        "rmse": 3.5376,
+        "bias": 0.13,
+        "slope_mae": 6.5289,
+        "slope_rmse": 9.7604,
+        "slope_bias": -4.9426
+      },
+      "fixed_arima101": {
+        "n": 100,
+        "mae": 1.1605,
+        "rmse": 2.3703,
+        "bias": -0.1855,
+        "slope_mae": 5.9274,
+        "slope_rmse": 9.0071,
+        "slope_bias": -5.6065
+      }
+    },
+    "local_2026": {
+      "persistence": {
+        "n": 48,
+        "mae": 1.7292,
+        "rmse": 3.3572,
+        "bias": -0.2708,
+        "slope_mae": 7.8,
+        "slope_rmse": 10.4905,
+        "slope_bias": -6.7
+      },
+      "mean4": {
+        "n": 48,
+        "mae": 1.6562,
+        "rmse": 3.2851,
+        "bias": -0.7292,
+        "slope_mae": 7.9,
+        "slope_rmse": 10.4891,
+        "slope_bias": -7.35
+      },
+      "sklearn_ar_lasso": {
+        "n": 48,
+        "mae": 1.6278,
+        "rmse": 3.3145,
+        "bias": -0.3747,
+        "slope_mae": 7.4719,
+        "slope_rmse": 10.129,
+        "slope_bias": -6.7349
+      },
+      "poisson_ar_ridge": {
+        "n": 48,
+        "mae": 2.139,
+        "rmse": 4.9886,
+        "bias": 0.0504,
+        "slope_mae": 8.6002,
+        "slope_rmse": 11.4992,
+        "slope_bias": -6.4083
+      },
+      "fixed_arima101": {
+        "n": 48,
+        "mae": 1.5252,
+        "rmse": 3.231,
+        "bias": -0.5625,
+        "slope_mae": 7.7345,
+        "slope_rmse": 10.6019,
+        "slope_bias": -7.3222
+      }
+    },
+    "mixed_2025_26": {
+      "persistence": {
+        "n": 100,
+        "mae": 1.23,
+        "rmse": 2.512,
+        "bias": -0.13,
+        "slope_mae": 6,
+        "slope_rmse": 8.9163,
+        "slope_bias": -5.2143
+      },
+      "mean4": {
+        "n": 100,
+        "mae": 1.185,
+        "rmse": 2.4068,
+        "bias": -0.35,
+        "slope_mae": 6.0714,
+        "slope_rmse": 8.9113,
+        "slope_bias": -5.6161
+      },
+      "sklearn_ar_lasso": {
+        "n": 100,
+        "mae": 1.1869,
+        "rmse": 2.454,
+        "bias": -0.1655,
+        "slope_mae": 5.7708,
+        "slope_rmse": 8.6109,
+        "slope_bias": -5.2062
+      },
+      "poisson_ar_ridge": {
+        "n": 100,
+        "mae": 1.4602,
+        "rmse": 3.5376,
+        "bias": 0.13,
+        "slope_mae": 6.5289,
+        "slope_rmse": 9.7604,
+        "slope_bias": -4.9426
+      },
+      "fixed_arima101": {
+        "n": 100,
+        "mae": 1.1605,
+        "rmse": 2.3703,
+        "bias": -0.1855,
+        "slope_mae": 5.9274,
+        "slope_rmse": 9.0071,
+        "slope_bias": -5.6065
+      },
+      "var9_mixed_source": {
+        "n": 100,
+        "mae": 1.7345,
+        "rmse": 3.4611,
+        "bias": 0.3649,
+        "slope_mae": 6.222,
+        "slope_rmse": 9.3054,
+        "slope_bias": -5.4609
+      }
+    },
+    "mixed_2026": {
+      "persistence": {
+        "n": 48,
+        "mae": 1.7292,
+        "rmse": 3.3572,
+        "bias": -0.2708,
+        "slope_mae": 7.8,
+        "slope_rmse": 10.4905,
+        "slope_bias": -6.7
+      },
+      "mean4": {
+        "n": 48,
+        "mae": 1.6562,
+        "rmse": 3.2851,
+        "bias": -0.7292,
+        "slope_mae": 7.9,
+        "slope_rmse": 10.4891,
+        "slope_bias": -7.35
+      },
+      "sklearn_ar_lasso": {
+        "n": 48,
+        "mae": 1.6278,
+        "rmse": 3.3145,
+        "bias": -0.3747,
+        "slope_mae": 7.4719,
+        "slope_rmse": 10.129,
+        "slope_bias": -6.7349
+      },
+      "poisson_ar_ridge": {
+        "n": 48,
+        "mae": 2.139,
+        "rmse": 4.9886,
+        "bias": 0.0504,
+        "slope_mae": 8.6002,
+        "slope_rmse": 11.4992,
+        "slope_bias": -6.4083
+      },
+      "fixed_arima101": {
+        "n": 48,
+        "mae": 1.5252,
+        "rmse": 3.231,
+        "bias": -0.5625,
+        "slope_mae": 7.7345,
+        "slope_rmse": 10.6019,
+        "slope_bias": -7.3222
+      },
+      "var9_mixed_source": {
+        "n": 48,
+        "mae": 2.0611,
+        "rmse": 4.5275,
+        "bias": 0.0091,
+        "slope_mae": 8.0437,
+        "slope_rmse": 10.9443,
+        "slope_bias": -7.1822
+      }
+    }
+  },
+  "limitations": [
+    "Independent algorithms; not identical to BigVAR, negative binomial or auto.arima.",
+    "Retrospective revised-data scoring, not as-issued reporting vintage.",
+    "Reduced VAR excludes Philadelphia and LA and mixes historical research with adjusted surveillance counts."
+  ],
+  "run_id": "49456476885",
+  "commit": "b028c860aabfc2630fd843e72997c984bb998241",
+  "stage": "staging",
+  "publishable": false,
+  "schema_version": 1
+}
