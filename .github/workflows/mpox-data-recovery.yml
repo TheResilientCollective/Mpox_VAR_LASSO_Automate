@@ -104,3 +104,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -u tests/replay_legacy_zero.py
+  public-archive-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tests/discover_public_mpox_archives.py
