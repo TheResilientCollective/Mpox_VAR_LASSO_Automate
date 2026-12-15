@@ -28,6 +28,25 @@ jobs:
           cache-version: 1
       - run: R CMD INSTALL VARLASSOMpox
       - run: Rscript --vanilla tests/native_var_recovery.R
+      - name: Exercise ResilientSims runtime contract
+        run: |
+          mkdir -p native-recovery/runtime-input native-recovery/runtime-output
+          cp native-recovery/mpox_combined_weekly.csv native-recovery/runtime-input/
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('native-recovery')
+          d=json.loads((p/'results.json').read_text())['summary']
+          (p/'runtime-input/runtime_params.json').write_text(json.dumps({'mode':'native_shadow','as_of':d['as_of'],'model_jurisdictions':d['jurisdictions'],'portal_jurisdictions':d['jurisdictions'],'roll_window':4,'n_lags':25}))
+          PY
+          SIMULATOR_CODE_DIR="$PWD" SIMULATOR_INPUT_DIR="$PWD/native-recovery/runtime-input" SIMULATOR_OUTPUT_DIR="$PWD/native-recovery/runtime-output" SIMULATOR_RUNTIME_PARAMS_FILE="$PWD/native-recovery/runtime-input/runtime_params.json" Rscript --vanilla native_main.R
+          cmp native-recovery/native_shadow_forecasts.csv native-recovery/runtime-output/native_shadow_forecasts.csv
+          python3 - <<'PY'
+          import csv,json,pathlib
+          p=pathlib.Path('native-recovery/runtime-output')
+          d=json.loads((p/'results.json').read_text())['summary']
+          assert d['publishable'] is False and d['methods']==[]
+          assert all(r['type']=='observation' for r in csv.DictReader((p/'mpox_forecasts.csv').open()))
+          PY
       - name: Validate output schema
         run: |
           python3 - <<'PY'
