@@ -128,21 +128,10 @@ apply_data_defaults <- function(params, data) {
     params$portal_jurisdictions <- params$model_jurisdictions
   }
 
-  # Validate portal_jurisdictions are in model_jurisdictions
+  missing <- setdiff(params$model_jurisdictions, jurisdictions_in_data)
+  if(length(missing))stop("Missing configured model jurisdictions: ",paste(missing,collapse=", "))
   invalid <- setdiff(params$portal_jurisdictions, params$model_jurisdictions)
-  if (length(invalid) > 0) {
-    warning(sprintf(
-      "portal_jurisdictions not in model_jurisdictions: %s (removing them)",
-      paste(invalid, collapse = ", ")
-    ))
-    params$portal_jurisdictions <- intersect(params$portal_jurisdictions, params$model_jurisdictions)
-  }
-
-  if (length(params$portal_jurisdictions) == 0) {
-    warning("No valid portal_jurisdictions, falling back to all model_jurisdictions")
-    params$portal_jurisdictions <- params$model_jurisdictions
-  }
-
+  if(length(invalid)||!length(params$portal_jurisdictions))stop("Invalid configured portal jurisdictions")
   params
 }
 
@@ -173,7 +162,9 @@ load_mpox_data <- function(params, input_dir = NULL, filename = "mpox_combined_w
   }
 
   data <- read.csv(filepath, stringsAsFactors = FALSE)
+  stopifnot(all(c("Jurisdiction","date_week_start","Cases") %in% names(data)), !anyNA(data$Jurisdiction), all(nzchar(data$Jurisdiction)))
   data$date_week_start <- as.Date(data$date_week_start)
+  stopifnot(!anyNA(data$date_week_start),all(as.POSIXlt(data$date_week_start)$wday==0L),!anyDuplicated(data[c("Jurisdiction","date_week_start")]),is.numeric(data$Cases),all(is.na(data$Cases)|(is.finite(data$Cases)&data$Cases>=0&data$Cases==floor(data$Cases))))
 
   if (!is.null(params$last_data_date)) {
     cutoff <- as.Date(params$last_data_date)

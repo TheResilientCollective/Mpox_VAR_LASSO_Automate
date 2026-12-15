@@ -1,190 +1,74 @@
-#' Forecast Utilities for Mpox VAR-Lasso Pipeline
-#'
-#' Functions to prepare data and run forecast models.
-
-#' Prepare data for forecasting
-#'
-#' Smooths the input data, converts to wide format, fills missing weeks with
-#' zeros, and creates placeholder future data for the forecast functions.
-#'
-#' @param data_long Long-format data with Jurisdiction, date_week_start, Cases
-#' @param roll_window Rolling mean window for smoothing
-#' @param missing_threshold Warn if jurisdiction has more than this fraction missing (default: 0.1)
-#'
-#' @return List containing:
-#'   \itemize{
-#'     \item \code{train_data_ts} - Wide-format smoothed training data (NAs filled with 0)
-#'     \item \code{future_data_ts} - Placeholder rows for forecast functions
-#'     \item \code{future_real_ts} - Placeholder rows (NAs for actuals we don't have)
-#'     \item \code{last_data_date} - Last date in training data
-#'     \item \code{forecast_date} - Target forecast date (2 weeks ahead)
-#'   }
-prepare_forecast_data <- function(data_long, roll_window, missing_threshold = 0.1) {
-  df_smooth <- GET_SMOOTH_DATA(data_long, roll_window)
-  data_ts_smooth <- GET_TS_DATA(df_smooth)
-
-  jurisdiction_cols <- setdiff(names(data_ts_smooth), c("Week_Number", "date_week_start"))
-  total_weeks <- nrow(data_ts_smooth)
-
-  # Check for and report missing data, then fill with zeros
-  missing_counts <- sapply(jurisdiction_cols, function(jur) {
-    sum(is.na(data_ts_smooth[[jur]]))
-  })
-
-  if (any(missing_counts > 0)) {
-    total_missing <- sum(missing_counts)
-    message(sprintf("Filling %d missing week-jurisdiction values with 0", total_missing))
-
-    # Warn about jurisdictions with significant missing data
-    significant_missing <- missing_counts[missing_counts > total_weeks * missing_threshold]
-    if (length(significant_missing) > 0) {
-      warning("Jurisdictions with >", round(missing_threshold * 100), "% missing weeks:")
-      for (jur in names(significant_missing)) {
-        pct <- round(significant_missing[jur] / total_weeks * 100, 1)
-        warning(sprintf("  %s: %d/%d weeks missing (%.1f%%)",
-                        jur, significant_missing[jur], total_weeks, pct))
-      }
-    }
-
-    # Fill NAs with 0
-    for (jur in jurisdiction_cols) {
-      data_ts_smooth[[jur]][is.na(data_ts_smooth[[jur]])] <- 0
-    }
+# Operational pipeline repair. Preserve the configured cohort, native models,
+# four-week smoothing and two-step forecast; no changes to package internals.
+prepare_forecast_data <- function(data_long, roll_window, missing_threshold=0.1,
+                                  model_jurisdictions=unique(data_long$Jurisdiction),
+                                  as_of=Sys.Date(), min_weeks=1L) {
+  stopifnot(length(model_jurisdictions)>0L,!anyDuplicated(model_jurisdictions),
+    length(roll_window)==1L,is.finite(roll_window),roll_window>=1L,roll_window==as.integer(roll_window))
+  d <- data_long[data_long$Jurisdiction %in% model_jurisdictions,]
+  d$date_week_start <- as.Date(d$date_week_start)
+  stopifnot(!anyNA(d$date_week_start),all(as.POSIXlt(d$date_week_start)$wday==0L),
+    !anyDuplicated(d[c("Jurisdiction","date_week_start")]),is.numeric(d$Cases),
+    all(is.na(d$Cases)|(is.finite(d$Cases)&d$Cases>=0&d$Cases==floor(d$Cases))))
+  issue <- as.Date(as_of)-as.POSIXlt(as.Date(as_of))$wday
+  d <- d[d$date_week_start<issue & !is.na(d$Cases),]
+  latest <- vapply(model_jurisdictions,function(j){
+    x <- d$date_week_start[d$Jurisdiction==j]
+    if(!length(x))stop("No completed observations for configured jurisdiction ",j)
+    as.numeric(max(x))
+  },numeric(1))
+  origin <- as.Date(min(latest),origin="1970-01-01")
+  dates <- seq(min(d$date_week_start),origin,by="7 days")
+  panel <- data.frame(date_week_start=dates)
+  for(j in model_jurisdictions){
+    z <- d[d$Jurisdiction==j,]
+    panel[[j]] <- z$Cases[match(dates,z$date_week_start)]
   }
-
-  last_date <- max(as.Date(data_ts_smooth$date_week_start))
-  last_week <- max(data_ts_smooth$Week_Number)
-
-  # The core functions produce 2-week-ahead forecasts (t+2).
-  # We need 2 rows in future_data_ts: the functions use n_forecasts = nrow - 1,
-  # and output the prediction for row 2 (the t+2 date).
-  forecast_date <- last_date + 14  # 2 weeks ahead
-  future_weeks <- c(last_week + 1, last_week + 2)
-  future_dates <- c(last_date + 7, last_date + 14)
-
-  # Future placeholder for training extension (zeros, since we use smoothed data)
-  future_data <- data.frame(
-    Week_Number = future_weeks,
-    date_week_start = future_dates
-  )
-  for (jur in jurisdiction_cols) {
-    future_data[[jur]] <- 0
+  # Use the latest contiguous complete intersection, not fabricated zeros.
+  bad <- which(!complete.cases(panel))
+  if(length(bad)){
+    if(max(bad)>=nrow(panel))stop("No complete terminal panel for configured cohort")
+    panel <- panel[seq.int(max(bad)+1L,nrow(panel)),,drop=FALSE]
   }
-
-  # Future placeholder for actuals (NAs, since we don't have real values)
-  future_real <- data.frame(
-    Week_Number = future_weeks,
-    date_week_start = future_dates
-  )
-  for (jur in jurisdiction_cols) {
-    future_real[[jur]] <- NA_real_
-  }
-
-  list(
-    train_data_ts = data_ts_smooth,
-    future_data_ts = future_data,
-    future_real_ts = future_real,
-    last_data_date = last_date,
-    forecast_date = forecast_date,  # Single date, 2 weeks ahead
-    jurisdictions = jurisdiction_cols
-  )
+  if(nrow(panel)<min_weeks+roll_window-1L)stop("Insufficient complete history for configured cohort")
+  # Same rolling mean values as the original, dated at the last contributing
+  # observation rather than at the center. The old NAIVE uses the last mean.
+  idx <- seq.int(roll_window,nrow(panel))
+  train <- data.frame(Week_Number=seq_along(idx),date_week_start=panel$date_week_start[idx])
+  for(j in model_jurisdictions)
+    train[[j]] <- as.numeric(stats::filter(panel[[j]],rep(1/roll_window,roll_window),sides=1))[idx]
+  stopifnot(!anyNA(train),tail(train$date_week_start,1)==origin)
+  future <- data.frame(Week_Number=nrow(train)+1:2,date_week_start=origin+c(7L,14L))
+  for(j in model_jurisdictions)future[[j]] <- NA_real_
+  list(train_data_ts=train,future_data_ts=future,future_real_ts=future,
+       last_data_date=origin,forecast_date=origin+14L,jurisdictions=model_jurisdictions,
+       issue=issue,latest=setNames(as.list(format(as.Date(latest,origin="1970-01-01"))),model_jurisdictions),
+       training_start=min(train$date_week_start),training_weeks=nrow(train))
 }
 
-
-#' Run all forecast methods
-#'
-#' Runs VAR-Lasso, AR-Lasso, and Naive forecast methods, each producing
-#' 2-week-ahead predictions.
-#'
-#' @param forecast_data List from prepare_forecast_data()
-#' @param roll_window Rolling window used for smoothing
-#' @param n_lags Maximum lag order for models
-#'
-#' @return Data frame with columns: date_week_start, Jurisdiction, method,
-#'   predicted, lower_ci, upper_ci
-run_all_forecasts <- function(forecast_data, roll_window, n_lags) {
-  train <- forecast_data$train_data_ts
-  future <- forecast_data$future_data_ts
-  future_real <- forecast_data$future_real_ts
-  jurisdictions <- forecast_data$jurisdictions
-
-  results <- data.frame()
-
-  # VAR-Lasso with CI
-  message("Running VAR-Lasso forecast...")
-  var_result <- tryCatch({
-    VAR_LASSO_FORECAST_TWO_STEP_CI(
-      train_data_ts = train,
-      future_data_ts = future,
-      future_real_ts = future_real,
-      ROLL_WINDOW = roll_window,
-      n_lags = n_lags,
-      alpha = 0.05
-    )
-  }, error = function(e) {
-    warning(sprintf("VAR-Lasso failed: %s", e$message))
-    NULL
-  })
-
-  if (!is.null(var_result)) {
-    var_df <- var_result$df_pred_results
-    var_df <- var_df[, c("date_week_start", "Jurisdiction", "Predicted", "Lower_CI", "Upper_CI")]
-    var_df$method <- "VAR_LASSO"
-    names(var_df) <- c("date_week_start", "jurisdiction", "predicted", "lower_ci", "upper_ci", "method")
-    results <- rbind(results, var_df)
+# Native point calculations unchanged. Legacy interval assumptions have not been
+# calibrated; no intervals are published by this engineering repair.
+run_all_forecasts <- function(forecast_data,roll_window,n_lags,methods=c("VAR_LASSO","AR1_DIFF","NAIVE")){
+  p <- forecast_data
+  tr <- p$train_data_ts; f <- p$future_data_ts
+  stopifnot(nrow(f)==2L,all(is.na(f[,p$jurisdictions,drop=FALSE])))
+  out <- list(); errors <- list()
+  for(m in methods){
+    tryCatch({
+      x <- switch(m,
+        VAR_LASSO=VARLASSOMpox::VAR_LASSO_FORECAST_TWO_STEP_CI(tr,f,f,ROLL_WINDOW=roll_window,n_lags=n_lags,alpha=.05)$df_pred_results,
+        AR1_DIFF=VARLASSOMpox::AR_model_CI(tr,f,f,list_jur=p$jurisdictions,n_step_ahead=2,alpha=.05),
+        NAIVE=VARLASSOMpox::SIMPLE_NAIVE_FORECAST(tr,f,f,n_step_ahead=2)$df_pred_results,
+        stop("Unknown operational method"))
+      stopifnot(nrow(x)>0L,!anyDuplicated(x$Jurisdiction),
+        all(x$Jurisdiction %in% p$jurisdictions),all(as.Date(x$date_week_start)==p$forecast_date),
+        all(is.na(x$Actual)),all(is.finite(x$Predicted)),all(x$Predicted>=0))
+      if(m=="VAR_LASSO")stopifnot(setequal(x$Jurisdiction,p$jurisdictions))
+      if(m=="NAIVE")stopifnot(all(x$Predicted==as.numeric(tr[nrow(tr),x$Jurisdiction,drop=TRUE])))
+      out[[m]] <- data.frame(date_week_start=as.Date(x$date_week_start),jurisdiction=x$Jurisdiction,
+        method=m,predicted=x$Predicted,lower_ci=NA_real_,upper_ci=NA_real_,forecast_origin=as.character(p$last_data_date),
+        horizon_weeks=2L,predictors=paste(p$jurisdictions,collapse=";"))
+    },error=function(e)errors[[m]] <<- conditionMessage(e))
   }
-
-  # AR-Lasso with CI
-  message("Running AR-Lasso forecast...")
-  ar_result <- tryCatch({
-    AR_model_CI(
-      train_data_ts = train,
-      future_data_ts = future,
-      future_real_ts = future_real,
-      list_jur = jurisdictions,
-      n_step_ahead = 2,
-      alpha = 0.05
-    )
-  }, error = function(e) {
-    warning(sprintf("AR-Lasso failed: %s", e$message))
-    NULL
-  })
-
-  if (!is.null(ar_result)) {
-    ar_df <- ar_result[, c("date_week_start", "Jurisdiction", "Predicted", "Lower_CI", "Upper_CI")]
-    ar_df$method <- "AR_LASSO"
-    names(ar_df) <- c("date_week_start", "jurisdiction", "predicted", "lower_ci", "upper_ci", "method")
-    results <- rbind(results, ar_df)
-  }
-
-  # Naive forecast (no CI)
-  message("Running Naive forecast...")
-  naive_result <- tryCatch({
-    SIMPLE_NAIVE_FORECAST(
-      train_data_ts = train,
-      future_data_ts = future,
-      future_real_ts = future_real,
-      n_step_ahead = 2
-    )
-  }, error = function(e) {
-    warning(sprintf("Naive forecast failed: %s", e$message))
-    NULL
-  })
-
-  if (!is.null(naive_result)) {
-    naive_df <- naive_result$df_pred_results
-    naive_df <- naive_df[, c("date_week_start", "Jurisdiction", "Predicted")]
-    naive_df$lower_ci <- NA_real_
-    naive_df$upper_ci <- NA_real_
-    naive_df$method <- "NAIVE"
-    names(naive_df) <- c("date_week_start", "jurisdiction", "predicted", "lower_ci", "upper_ci", "method")
-    results <- rbind(results, naive_df)
-  }
-
-  if (nrow(results) == 0) {
-    stop("All forecast methods failed")
-  }
-
-  results$date_week_start <- as.Date(results$date_week_start)
-  results
+  list(forecasts=out,errors=errors)
 }
