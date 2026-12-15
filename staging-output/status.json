@@ -260,5 +260,16 @@
       "target": "2026-12-13"
     }
   ],
-  "limitations": ["Research reference withheld pending all required predictors and source reconciliation.", "Local models and reduced VAR are unvalidated shadow runs, not operational predictions.", "Reduced VAR excludes LA and Philadelphia and mixes original research and adjusted public counts.", "No calibrated prediction intervals. No production publication."]
+  "limitations": [
+    "Research reference withheld pending all required predictors and source reconciliation.",
+    "Local models and reduced VAR are unvalidated shadow runs, not operational predictions.",
+    "Reduced VAR excludes LA and Philadelphia and mixes original research and adjusted public counts.",
+    "No calibrated prediction intervals. No production publication."
+  ],
+  "execution_route": "verified_reference_bootstrap",
+  "validation_status": "passed_existing_data_checks",
+  "validation_run_id": "49469195036",
+  "reference_code_commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
+  "issue_relation": "current_week",
+  "eligible_for_future_forecast": false
 }
