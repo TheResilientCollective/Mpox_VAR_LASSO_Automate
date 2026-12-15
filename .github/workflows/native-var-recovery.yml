@@ -1,0 +1,52 @@
+name: Native VAR-LASSO recovery
+on:
+  push:
+    branches: [staging/native-var-recovery]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::BigVAR
+            any::dplyr
+            any::tidyr
+            any::reshape2
+            any::patchwork
+            any::jsonlite
+            any::digest
+          cache-version: 1
+      - run: R CMD INSTALL VARLASSOMpox
+      - run: Rscript --vanilla tests/native_var_recovery.R
+      - name: Validate output schema
+        run: |
+          python3 - <<'PY'
+          import csv,json,pathlib,hashlib
+          p=pathlib.Path('native-recovery')
+          d=json.loads((p/'results.json').read_text())['summary']
+          assert d['publishable'] is False and d['input_sha256']==hashlib.sha256((p/'mpox_combined_weekly.csv').read_bytes()).hexdigest()
+          rows=list(csv.DictReader((p/'mpox_forecasts.csv').open()))
+          shadow=list(csv.DictReader((p/'native_shadow_forecasts.csv').open()))
+          assert len(shadow)==8 and len({r['jurisdiction'] for r in shadow})==8
+          assert all(not r['lower_ci'] and not r['upper_ci'] for r in shadow)
+          assert all(r['method']=='VAR_LASSO' and float(r['predicted'])>=0 for r in shadow)
+          assert all(d['eligibility'][r['jurisdiction']]=='experimental_current_or_future' for r in rows if r['type']=='forecast')
+          assert len([r for r in rows if r['type']=='observation'])==len({(r['jurisdiction'],r['epiweek_start']) for r in rows if r['type']=='observation'})
+          print(json.dumps(d,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-var-recovery
+          path: native-recovery/
+          if-no-files-found: warn
