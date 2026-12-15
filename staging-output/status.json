@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage": "staging",
   "publishable": false,
-  "status": "observations_only",
+  "status": "experimental",
   "reference_status": "withheld",
-  "reason": "Philadelphia is missing from the aggregate; reference model not verified.",
+  "reason": "Missing required predictor(s): Philadelphia; full reference model withheld.",
   "as_of": "2026-12-14",
-  "run_id": "49454403577",
-  "commit": "ee1c84a7ef38f60fa551863b45ecf1d2c9640f61",
+  "run_id": "49455563866",
+  "commit": "eab67acd14fca74bcde1db65cb4ce105eba00230",
   "origin": "2026-11-29",
   "target": "2026-12-13",
   "target_relation": "current_week",
@@ -83,33 +83,44 @@
   ],
   "models": [
     {
-      "method": "NAIVE",
-      "variant": "independent_persistence",
-      "status": "experimental",
-      "predicted": 8,
-      "origin": "2026-11-29",
-      "target": "2026-12-13",
-      "reason": "Independent raw-count persistence; R model execution not verified."
-    },
-    {
-      "method": "VAR_LASSO",
-      "status": "withheld",
-      "reason": "Awaiting verified R execution."
-    },
-    {
       "method": "AR_LASSO",
-      "status": "withheld",
-      "reason": "Awaiting verified R execution."
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 8.118384,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
     },
     {
       "method": "NB_AR_LASSO",
-      "status": "withheld",
-      "reason": "Awaiting verified R execution."
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 6.945737,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
     },
     {
       "method": "ARIMA",
-      "status": "withheld",
-      "reason": "Awaiting verified R execution."
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 5.555584,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "NAIVE",
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 8,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "VAR_LASSO",
+      "variant": "reduced_9_series_mixed_source",
+      "status": "experimental",
+      "predicted": 6.780421,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
     }
   ],
   "coverage": [
@@ -181,8 +192,11 @@
     }
   ],
   "limitations": [
-    "Independent public-data bootstrap, not a verified five-model run.",
-    "The naive estimate is a raw-count persistence calculation, not a validated current forecast.",
-    "No production publication."
-  ]
+    "Current estimates from pinned research algorithms are experimental. The VAR uses nine series and mixed-source training; it is not the manuscript's full eleven-series model.",
+    "Current-week estimate, not an ahead-of-issuance forecast. No calibrated prediction intervals.",
+    "Staging only; no production publication."
+  ],
+  "bootstrap_run_id": "49454403577",
+  "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
+  "provenance_method": "Verified R results parsed from completed CI logs; observation data and hashes from separate validated public-source bootstrap and same-run public source audit."
 }
