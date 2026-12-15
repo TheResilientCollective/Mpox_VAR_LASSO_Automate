@@ -41,11 +41,12 @@ prepare <- function(data,j,cutoff) {
   list(rows=z, reported=nrow(valid), omitted_before_contiguous_tail=n_before-nrow(z))
 }
 methods <- c("PERSISTENCE","MEAN4","AR_LASSO","ARIMA")
-predict_one <- function(z,j,method) {
+predict_one <- function(z,j,method,horizon=2L) {
   n <- nrow(z)
   stopifnot(n>=52L,all(diff(as.integer(z$date_week_start))==7L),!anyNA(z$Cases))
   origin <- tail(z$date_week_start,1)
-  target <- origin+14L
+  stopifnot(horizon %in% 2:4)
+  target <- origin+7L*horizon
   train <- data.frame(Week_Number=seq_len(n),date_week_start=z$date_week_start)
   train[[j]] <- z$Cases
   future <- data.frame(Week_Number=n+1:2,date_week_start=origin+c(7L,14L))
@@ -53,7 +54,12 @@ predict_one <- function(z,j,method) {
   result <- tryCatch({
     if(method=="PERSISTENCE") v <- tail(z$Cases,1)
     else if(method=="MEAN4") v <- mean(tail(z$Cases,4))
-    else {
+    else if(horizon>2L && method=="ARIMA") {
+      # Native multi-step ARIMA forecast; retain upstream t+2 implementation unchanged.
+      fit <- forecast::auto.arima(z$Cases,max.p=8)
+      v <- max(0,as.numeric(forecast::forecast(fit,h=horizon)$mean[horizon]))
+    } else {
+      stopifnot(horizon==2L)
       x <- switch(method,
         AR_LASSO=MpoxTimeSeriesForecastingSD::AR_model(train,future,future,j,8,.1)$forecasts_ar_model,
         ARIMA=MpoxTimeSeriesForecastingSD::ARIMA_model(train,future,future,j,max_p=8))
@@ -79,49 +85,52 @@ run_region <- function(data,j) {
   z <- p$rows
   n <- nrow(z)
   origin <- tail(z$date_week_start,1)
-  target <- origin+14L
+  horizon <- max(2L,as.integer(issue-origin)/7L)
+  target <- origin+7L*horizon
+  candidates <- if(horizon==2L) methods else c("PERSISTENCE","MEAN4","ARIMA")
   info <- list(jurisdiction=j,source=if(j=="SanDiego")"local_verified_against_aggregate"else"aggregate_public_series_unreconciled",
     reported_rows=p$reported,training_rows=n,omitted_before_contiguous_tail=p$omitted_before_contiguous_tail,
-    training_start=as.character(z$date_week_start[1]),origin=as.character(origin),target=as.character(target),
+    training_start=as.character(z$date_week_start[1]),origin=as.character(origin),target=as.character(target),horizon_weeks=horizon,
     observations=lapply(seq.int(max(1L,n-15L),n),function(i)list(date=as.character(z$date_week_start[i]),cases=z$Cases[i])),
     last_observed=tail(z$Cases,1),age_days=as.integer(as_of-origin),
     target_relation=if(target>as_of)"future_week"else if(target>=issue)"current_week"else"past_week",
     status="withheld",reason=NULL,models=list(),validation=NULL)
+  if(!horizon %in% 2:4 || as.integer(as_of-origin)>34L) {info$reason <- "Reporting lag exceeds supported horizon"; return(info)}
   if(n<52L) {info$reason <- "Insufficient contiguous training history"; return(info)}
   # Evaluate up to 52 latest historical origins; select on the earlier half only.
   # Latest revised data, not historical as-of vintages: no operational performance claim.
-  if(n>=54L) {
-    ends <- seq.int(max(52L,n-53L),n-2L)
-    back <- do.call(rbind,lapply(ends,function(i)do.call(rbind,lapply(methods,function(m){
-      pred <- predict_one(z[seq_len(i),],j,m)
+  if(n>=52L+horizon) {
+    ends <- seq.int(max(52L,n-horizon-51L),n-horizon)
+    back <- do.call(rbind,lapply(ends,function(i)do.call(rbind,lapply(candidates,function(m){
+      pred <- predict_one(z[seq_len(i),],j,m,horizon)
       data.frame(jurisdiction=j,origin=as.character(z$date_week_start[i]),
-        target=as.character(z$date_week_start[i+2L]),method=m,predicted=pred$value,
-        actual=z$Cases[i+2L],last_observed=z$Cases[i],reason=pred$reason)
+        target=as.character(z$date_week_start[i+horizon]),method=m,predicted=pred$value,
+        actual=z$Cases[i+horizon],last_observed=z$Cases[i],reason=pred$reason)
     }))))
     split <- floor(length(ends)/2)
     # Purge two origins between selection and holdout: the t+2 label for the
     # last selection origin must precede the first holdout origin.
     selection_dates <- if(split) as.character(z$date_week_start[ends[seq_len(split)]]) else character()
-    holdout_dates <- if(split+3L<=length(ends)) as.character(z$date_week_start[ends[seq.int(split+3L,length(ends))]]) else character()
+    holdout_dates <- if(split+horizon+1L<=length(ends)) as.character(z$date_week_start[ends[seq.int(split+horizon+1L,length(ends))]]) else character()
     back$partition <- ifelse(back$origin %in% selection_dates,"selection",ifelse(back$origin %in% holdout_dates,"holdout","purged"))
     write.csv(back,file.path(outdir,paste0(j,"-backtest.csv")),row.names=FALSE,na="")
-    selection <- setNames(lapply(methods,function(m)score(back[back$partition=="selection"&back$method==m,])),methods)
-    holdout <- setNames(lapply(methods,function(m)score(back[back$partition=="holdout"&back$method==m,])),methods)
+    selection <- setNames(lapply(candidates,function(m)score(back[back$partition=="selection"&back$method==m,])),candidates)
+    holdout <- setNames(lapply(methods,function(m)score(back[back$partition=="holdout"&back$method==m,])),candidates)
     candidate <- NULL
     if(length(selection_dates)>=12L && length(holdout_dates)>=12L) {
-      eligible <- methods[vapply(selection,function(s)s$n==length(selection_dates),logical(1))]
+      eligible <- candidates[vapply(selection,function(s)s$n==length(selection_dates),logical(1))]
       if(length(eligible)) candidate <- eligible[which.min(vapply(selection[eligible],function(s)s$mae,numeric(1)))]
     }
     gate <- !is.null(candidate) && holdout[[candidate]]$n==length(holdout_dates) &&
       holdout[["PERSISTENCE"]]$n==length(holdout_dates) &&
       holdout[[candidate]]$mae<=holdout[["PERSISTENCE"]]$mae
     info$validation <- list(vintage="latest_revised_snapshot_not_as_issued",selection=selection,holdout=holdout,
-      selection_origins=length(selection_dates),holdout_origins=length(holdout_dates),
+      horizon_weeks=horizon,selection_origins=length(selection_dates),holdout_origins=length(holdout_dates),
       selected_candidate=candidate,holdout_baseline_gate=gate)
   }
   if(any(data$Jurisdiction==j & data$date_week_start>=target & !is.na(data$Cases))) {info$reason <- "Target or later observation already present"; return(info)}
-  if(target<issue || as.integer(as_of-origin)>20L) {info$reason <- "Stale target or source"; return(info)}
-  info$models <- setNames(lapply(methods,function(m)predict_one(z,j,m)),methods)
+  if(target<issue) {info$reason <- "Stale target or source"; return(info)}
+  info$models <- setNames(lapply(candidates,function(m)predict_one(z,j,m,horizon)),candidates)
   info$status <- "experimental"
   info$reason <- "Shadow only; source semantics, as-issued performance and public promotion not certified"
   info
