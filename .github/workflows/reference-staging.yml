@@ -2,11 +2,14 @@ name: Mpox reference staging
 on:
   push:
     branches: ['staging/mpox-reference-v2']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
+    if: github.event_name != 'pull_request' || github.head_ref == 'staging/mpox-reference-v2'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
