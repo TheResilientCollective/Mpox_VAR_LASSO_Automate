@@ -45,5 +45,26 @@ with sync_playwright() as p:
         print(json.dumps({"public_keyboard_marks":marks[:270]}))
         page.keyboard.press("Escape")
     except Exception as e: print(json.dumps({"keyboard_access_error":str(e)[:300]}))
+    # Public visual marks only. Hover the plotted weekly series and collect
+    # tooltips as a viewer could; do not inspect restricted underlying data.
+    try:
+        chart=page.locator('[aria-label*="Bar chart of Week of Event Date count"]').first
+        chart.scroll_into_view_if_needed()
+        box=chart.bounding_box()
+        print(json.dumps({"weekly_chart_bounds":box,"chart_public_label":chart.get_attribute("aria-label")}))
+        if box and box["width"]>100 and box["height"]>50:
+            # Search across the bar baseline and intermediate heights. Record
+            # only the publicly rendered tooltip, never interpret absence as 0.
+            tooltips=set()
+            for yfrac in (.87,.78,.65,.50):
+                for xfrac in range(8,993,3):
+                    page.mouse.move(box["x"]+box["width"]*xfrac/1000,box["y"]+box["height"]*yfrac)
+                    page.wait_for_timeout(60)
+                    tip=page.evaluate("""() => [...document.querySelectorAll('[role=tooltip],.tab-tooltip,.tabTooltip,.tab-tooltip-content,.tab-viz-tooltip')].filter(e=>e.getBoundingClientRect().width>0 && getComputedStyle(e).visibility!=='hidden').map(e=>e.innerText).filter(Boolean).join(' | ')""")
+                    if tip and tip not in tooltips:
+                        tooltips.add(tip)
+                        print(json.dumps({"public_weekly_tooltip":tip[:1200]}),flush=True)
+            print(json.dumps({"public_weekly_tooltips_count":len(tooltips)}))
+    except Exception as e: print(json.dumps({"public_hover_error":str(e)[:250]}))
     page.screenshot(path="philadelphia-public-dashboard.png",full_page=True)
     browser.close()
