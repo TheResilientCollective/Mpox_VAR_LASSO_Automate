@@ -26,3 +26,9 @@ jobs:
         with:
           name: r-backtest-results
           path: r-backtest-results.json
+  issued-score-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/score_issued_forecasts.py
