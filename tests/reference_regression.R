@@ -19,6 +19,9 @@ p <- prepare_reference(d,"2026-12-14")
 stopifnot(p$origin==as.Date("2026-12-06"),p$target==as.Date("2026-12-20"),
     tail(p$train$SanDiego,1)==7, all(diff(as.integer(p$train$date_week_start))==7L),
     all(is.na(p$future[,PREDICTORS])), identical(names(p$train)[-(1:2)],PREDICTORS))
+extra <- d[d$Jurisdiction=="SanDiego",]; extra$Jurisdiction <- "Texas"
+stopifnot(identical(p$train,prepare_reference(rbind(d,extra),"2026-12-14")$train))
+expect_error(prepare_reference(rbind(d[d$Jurisdiction!="Philadelphia",],extra),"2026-12-14"),"Missing required predictor")
 p_sorted <- prepare_reference(d[order(d$date_week_start),],"2026-12-14")
 stopifnot(identical(p$train,p_sorted$train))
 # A reported zero is valid, unlike an absent value.
