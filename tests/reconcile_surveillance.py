@@ -63,3 +63,12 @@ for j in required:
     print(json.dumps({"jurisdiction":j,"paper_vs_adjusted":compare(j,hist,live),
         "paper_vs_current_week_raw":compare(j,hist,raw_data),"raw_vs_adjusted":compare(j,raw_data,live),
         "conflicting_raw_keys":conflicts[j]}))
+
+# Compare the actual published legacy outputs against the same snapshot's observation origin.
+published=get("latest/pathogens/mpox/forecast/mpox_case_reports.csv")
+sd=[r for r in published if r.get("jurisdiction")=="SanDiego"]
+obs=sorted([r for r in sd if r.get("type")=="observation"],key=lambda r:r["epiweek_start"])
+forecast=[{k:r.get(k) for k in ("epiweek_start","method","predicted","lower_ci","upper_ci")} for r in sd if r.get("type")=="forecast"]
+print(json.dumps({"legacy_san_diego_latest_observation":{"date":obs[-1]["epiweek_start"],"cases":obs[-1]["cases"]},
+ "legacy_san_diego_forecasts":forecast,
+ "overlapping_targets":[r for r in forecast if r["epiweek_start"]<=obs[-1]["epiweek_start"]]}))
