@@ -64,6 +64,7 @@ agg,agg_modified=fetch(AGG);raw,raw_modified=fetch(RAW)
 a={}
 for r in csv.DictReader(io.StringIO(agg.decode("utf-8-sig"))):
     j=r["Jurisdiction"]
+    if j in ("LosAngelesCounty","Los Angeles County"):j="LA"
     if j in PREDICTORS:add(a,j,date(r["date_week_start"]),count(r["Cases"]))
 mapping={"NEW YORK CITY":"NewYorkCity","NEW YORK":"NewYork","NEW YORK (EXCLUDING NEW YORK CITY)":"NewYork","GEORGIA":"Georgia","ILLINOIS":"Illinois","NEW JERSEY":"NewJersey","COLORADO":"Colorado","MASSACHUSETTS":"Massachusetts","OHIO":"Ohio"}
 b={};flags=Counter()
