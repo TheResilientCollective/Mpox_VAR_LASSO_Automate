@@ -2,8 +2,187 @@
   "schema_version": 1,
   "stage": "staging",
   "publishable": false,
-  "status": "withheld",
-  "reason": "No verified staging run yet",
-  "observations": [],
-  "models": []
+  "status": "observations_only",
+  "reference_status": "withheld",
+  "reason": "Philadelphia is missing from the aggregate; reference model not verified.",
+  "as_of": "2026-12-14",
+  "run_id": "49454403577",
+  "commit": "ee1c84a7ef38f60fa551863b45ecf1d2c9640f61",
+  "origin": "2026-11-29",
+  "target": "2026-12-13",
+  "target_relation": "current_week",
+  "source_sha256": {
+    "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
+    "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
+  },
+  "observations": [
+    {
+      "date": "2026-08-16",
+      "cases": 0
+    },
+    {
+      "date": "2026-08-23",
+      "cases": 0
+    },
+    {
+      "date": "2026-08-30",
+      "cases": 0
+    },
+    {
+      "date": "2026-09-06",
+      "cases": 0
+    },
+    {
+      "date": "2026-09-13",
+      "cases": 1
+    },
+    {
+      "date": "2026-09-20",
+      "cases": 2
+    },
+    {
+      "date": "2026-09-27",
+      "cases": 1
+    },
+    {
+      "date": "2026-10-04",
+      "cases": 1
+    },
+    {
+      "date": "2026-10-11",
+      "cases": 7
+    },
+    {
+      "date": "2026-10-18",
+      "cases": 3
+    },
+    {
+      "date": "2026-10-25",
+      "cases": 6
+    },
+    {
+      "date": "2026-11-01",
+      "cases": 20
+    },
+    {
+      "date": "2026-11-08",
+      "cases": 13
+    },
+    {
+      "date": "2026-11-15",
+      "cases": 14
+    },
+    {
+      "date": "2026-11-22",
+      "cases": 6
+    },
+    {
+      "date": "2026-11-29",
+      "cases": 8
+    }
+  ],
+  "models": [
+    {
+      "method": "NAIVE",
+      "variant": "independent_persistence",
+      "status": "experimental",
+      "predicted": 8,
+      "origin": "2026-11-29",
+      "target": "2026-12-13",
+      "reason": "Independent raw-count persistence; R model execution not verified."
+    },
+    {
+      "method": "VAR_LASSO",
+      "status": "withheld",
+      "reason": "Awaiting verified R execution."
+    },
+    {
+      "method": "AR_LASSO",
+      "status": "withheld",
+      "reason": "Awaiting verified R execution."
+    },
+    {
+      "method": "NB_AR_LASSO",
+      "status": "withheld",
+      "reason": "Awaiting verified R execution."
+    },
+    {
+      "method": "ARIMA",
+      "status": "withheld",
+      "reason": "Awaiting verified R execution."
+    }
+  ],
+  "coverage": [
+    {
+      "jurisdiction": "SanDiego",
+      "latest": "2026-11-29",
+      "first": "2022-05-29",
+      "rows": 236
+    },
+    {
+      "jurisdiction": "LA",
+      "latest": "2026-11-22",
+      "first": "2022-05-15",
+      "rows": 237
+    },
+    {
+      "jurisdiction": "Philadelphia",
+      "latest": null,
+      "first": null,
+      "rows": 0
+    },
+    {
+      "jurisdiction": "Illinois",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "Colorado",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "Ohio",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "Georgia",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "NewYorkCity",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "NewJersey",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "NewYork",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    },
+    {
+      "jurisdiction": "Massachusetts",
+      "latest": "2026-11-29",
+      "first": "2023-12-31",
+      "rows": 153
+    }
+  ],
+  "limitations": [
+    "Independent public-data bootstrap, not a verified five-model run.",
+    "The naive estimate is a raw-count persistence calculation, not a validated current forecast.",
+    "No production publication."
+  ]
 }
