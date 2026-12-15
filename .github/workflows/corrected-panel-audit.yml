@@ -1,0 +1,25 @@
+name: Corrected operational panel audit
+on:
+  push:
+    branches: [staging/native-var-recovery]
+    paths: ['tests/corrected_panel_audit.py','.github/workflows/corrected-panel-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl==3.1.5
+      - run: python -u tests/corrected_panel_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corrected-panel-audit
+          path: corrected-panel-audit/
+          if-no-files-found: warn
