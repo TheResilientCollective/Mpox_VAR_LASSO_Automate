@@ -29,7 +29,10 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   if (length(absent)) stop("Missing required predictor(s): ", paste(absent, collapse=", "))
   data$date_week_start <- parse_date(data$date_week_start, "date_week_start")
   if (any(as.POSIXlt(data$date_week_start)$wday != 0L)) stop("Input dates must be Sundays")
-  data$Cases <- suppressWarnings(as.numeric(as.character(data$Cases)))
+  raw_cases <- as.character(data$Cases)
+  data$Cases <- suppressWarnings(as.numeric(raw_cases))
+  if (any(!is.na(raw_cases) & nzchar(trimws(raw_cases)) & is.na(data$Cases)))
+    stop("Unparseable case count")
   if (any(!is.na(data$Cases) & (!is.finite(data$Cases) | data$Cases < 0 |
                                data$Cases != floor(data$Cases))))
     stop("Cases must be nonnegative integer counts or NA")
@@ -45,8 +48,7 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   }, numeric(1))
   origin <- as.Date(min(last_by_jur), origin="1970-01-01")
   target <- origin + 14L
-  sd_last <- as.Date(max(data$date_week_start[data$Jurisdiction=="SanDiego" & !is.na(data$Cases)]),
-                     origin="1970-01-01")
+  sd_last <- max(data$date_week_start[data$Jurisdiction=="SanDiego" & !is.na(data$Cases)])
   if (origin < start || as.integer(as_of-origin) > max_origin_age_days)
     stop("Common origin stale or before training start: ", origin)
   # A target before issue week is a historical forecast; if already observed it is a nowcast.
