@@ -7,8 +7,8 @@
   "reason": "Missing required predictor(s): Philadelphia",
   "as_of": "2026-12-14",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "run_id": "49463892887",
-  "commit": "9f07cfaeab924d3bc400d876b9df1a5de09b6e2e",
+  "run_id": "49465960384",
+  "commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "source_sha256": {
     "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
     "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
