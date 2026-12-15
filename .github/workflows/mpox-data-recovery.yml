@@ -60,3 +60,9 @@ jobs:
           path: |
             staging-mobile.png
             philadelphia-public-dashboard.png
+  source-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/reconcile_surveillance.py
