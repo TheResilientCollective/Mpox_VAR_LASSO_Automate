@@ -83,6 +83,7 @@ run_region <- function(data,j) {
   info <- list(jurisdiction=j,source=if(j=="SanDiego")"local_verified_against_aggregate"else"aggregate_public_series_unreconciled",
     reported_rows=p$reported,training_rows=n,omitted_before_contiguous_tail=p$omitted_before_contiguous_tail,
     training_start=as.character(z$date_week_start[1]),origin=as.character(origin),target=as.character(target),
+    observations=lapply(seq.int(max(1L,n-15L),n),function(i)list(date=as.character(z$date_week_start[i]),cases=z$Cases[i])),
     last_observed=tail(z$Cases,1),age_days=as.integer(as_of-origin),
     target_relation=if(target>as_of)"future_week"else if(target>=issue)"current_week"else"past_week",
     status="withheld",reason=NULL,models=list(),validation=NULL)
@@ -118,6 +119,7 @@ run_region <- function(data,j) {
       selection_origins=length(selection_dates),holdout_origins=length(holdout_dates),
       selected_candidate=candidate,holdout_baseline_gate=gate)
   }
+  if(any(data$Jurisdiction==j & data$date_week_start>=target & !is.na(data$Cases))) {info$reason <- "Target or later observation already present"; return(info)}
   if(target<issue || as.integer(as_of-origin)>20L) {info$reason <- "Stale target or source"; return(info)}
   info$models <- setNames(lapply(methods,function(m)predict_one(z,j,m)),methods)
   info$status <- "experimental"
