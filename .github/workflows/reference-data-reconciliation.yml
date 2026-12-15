@@ -1,0 +1,25 @@
+name: Reference data reconciliation
+on:
+  push:
+    branches: [staging/native-var-recovery]
+    paths: ['tests/reconcile_reference_sources.py','.github/workflows/reference-data-reconciliation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install openpyxl==3.1.5
+      - run: python -u tests/reconcile_reference_sources.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-input-audit
+          path: reference-input-audit/
+          if-no-files-found: warn
