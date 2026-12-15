@@ -79,7 +79,7 @@ load_reference <- function() {
     suppressPackageStartupMessages(library(p, character.only=TRUE))
   suppressPackageStartupMessages(library(MpoxTimeSeriesForecastingSD))
   sha <- utils::packageDescription("MpoxTimeSeriesForecastingSD", fields="RemoteSha")
-  if (is.na(sha) || !identical(as.character(sha), REFERENCE_SHA))
+  if (length(sha)!=1L || is.na(sha) || !identical(as.character(sha), REFERENCE_SHA))
     stop("Reference package not installed from pinned research SHA")
 }
 
@@ -92,8 +92,9 @@ run_reference <- function(prepared) {
   fu <- future[,cols,drop=FALSE]
   # Invoke Hannah's actual low-level forecasters, not the evaluation wrappers
   # (which need realized test observations to calculate metrics).
-  v <- MpoxTimeSeriesForecastingSD::VAR_LASSO_FORECAST_TWO_STEP(
-       train, future, future, lambda=0.1, n_lags=25)$df_pred_results
+  var_fit <- MpoxTimeSeriesForecastingSD::VAR_LASSO_FORECAST_TWO_STEP(
+       train, future, future, lambda=0.1, n_lags=25)
+  v <- var_fit$df_pred_results
   a <- MpoxTimeSeriesForecastingSD::AR_model(tr, fu, fu, jur_name="SanDiego",
        n_lags=8, lambda=0.1)$forecasts_ar_model
   n <- MpoxTimeSeriesForecastingSD::NB_FORECAST_TWO_STEP_SD(tr, fu,
@@ -113,7 +114,7 @@ run_reference <- function(prepared) {
   }))
   if (out$predicted[out$method=="NAIVE"] != tail(tr$SanDiego,1))
     stop("Persistence invariant failed")
-  list(forecasts=out, var_coefficients=v)
+  list(forecasts=out, var_coefficients=var_fit$df_coeffs)
 }
 
 write_reference <- function(prepared, result, input_file, output_dir) {
@@ -133,6 +134,11 @@ write_reference <- function(prepared, result, input_file, output_dir) {
     model_version=REFERENCE_SHA)
   if (any(fc$epiweek_start <= max(obs$epiweek_start))) stop("Forecast overlaps observation")
   write.csv(rbind(obs,fc), file.path(output_dir,"mpox_forecasts.csv"), row.names=FALSE, na="")
+  # Upstream labels coefficients with the first future week; correct the metadata,
+  # not the forecast, for this single prospective origin.
+  coeff <- result$var_coefficients
+  coeff$forecast_origin <- rep(as.character(prepared$origin),nrow(coeff))
+  write.csv(coeff,file.path(output_dir,"var_coefficients.csv"),row.names=FALSE,na="")
   summary <- list(status="staging_unvalidated", publishable=FALSE,
     model_revision=REFERENCE_SHA, input_sha256=digest::digest(file=input_file, algo="sha256"),
     as_of=as.character(prepared$as_of), forecast_origin_date=as.character(prepared$origin),
@@ -143,6 +149,6 @@ write_reference <- function(prepared, result, input_file, output_dir) {
     methods=as.list(METHODS), lambda=0.1, var_lags=25L, ar_lags=8L,
     uncertainty="not calibrated; intentionally absent")
   jsonlite::write_json(list(summary=summary, plots=list(), history=list(),
-    output_manifest=list("mpox_forecasts.csv")), file.path(output_dir,"results.json"),
+    output_manifest=list("mpox_forecasts.csv","var_coefficients.csv")), file.path(output_dir,"results.json"),
     auto_unbox=TRUE, pretty=TRUE)
 }
