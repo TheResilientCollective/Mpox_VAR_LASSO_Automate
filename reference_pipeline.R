@@ -158,7 +158,10 @@ write_reference <- function(prepared, result, input_file, output_dir, source_rel
     dependency_versions=as.list(setNames(vapply(c("MpoxTimeSeriesForecastingSD","BigVAR","mpath","forecast","dplyr","tidyr"),
       function(p) as.character(utils::packageVersion(p)), character(1)),
       c("MpoxTimeSeriesForecastingSD","BigVAR","mpath","forecast","dplyr","tidyr"))))
-  jsonlite::write_json(list(summary=summary, plots=list(), history=list(),
-    output_manifest=list("mpox_forecasts.csv","var_coefficients.csv")), file.path(output_dir,"results.json"),
-    auto_unbox=TRUE, pretty=TRUE)
+  receipt <- list(summary=summary, plots=list(), history=list(),
+    output_manifest=list("mpox_forecasts.csv","var_coefficients.csv","reference-receipt.json"))
+  # ResilientSims consumes results.json and does not upload it. A separate
+  # manifested receipt is mandatory for the exact-run Dagster release guard.
+  jsonlite::write_json(receipt, file.path(output_dir,"reference-receipt.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA)
+  jsonlite::write_json(receipt, file.path(output_dir,"results.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA)
 }
