@@ -61,9 +61,12 @@ score <- function(items,truth,label) {
   })
   do.call(rbind,scores)
 }
-s <- split(wide,"2025-01-05")
+recent_mode <- "--recent-only" %in% commandArgs(trailingOnly=TRUE)
+window <- issue - 7L*(4:1)
+first_target <- if(recent_mode) as.character(min(window)) else "2025-01-05"
+s <- split(wide,first_target)
 models <- local_models(s$tr,s$fu)
-scores <- score(models,wide,"local_revised_data")
+if(!recent_mode) scores <- score(models,wide,"local_revised_data")
 # Construct fixed cohort, with original data through 2024-11-17 and explicit
 # transition to adjusted surveillance data. This is not the eleven-series reference.
 cohort <- setdiff(PREDICTORS,c("LA","Philadelphia"))
@@ -75,11 +78,32 @@ for (j in cohort) {
   mix[[j]] <- combined$Cases[match(mix$date_week_start,combined$date_week_start)]
 }
 if (!anyNA(mix)) {
-  sm <- split(mix,"2025-01-05")
+  sm <- split(mix,first_target)
   vv <- quiet(MpoxTimeSeriesForecastingSD::VAR_LASSO_FORECAST_TWO_STEP(sm$tr,sm$fu,sm$fu,.1,25))$df_pred_results
-  scores <- rbind(scores,score(list(VAR_LASSO_9_MIXED=vv),wide,"mixed_source_revised_data"))
+  if(recent_mode) models$VAR_LASSO_9_MIXED <- vv else scores <- rbind(scores,score(list(VAR_LASSO_9_MIXED=vv),wide,"mixed_source_revised_data"))
 } else {
   message("Reduced cohort withheld: missing historical/calendar data")
+}
+if(recent_mode) {
+  results <- lapply(names(models),function(method) {
+    x<-models[[method]]
+    x<-x[x$Jurisdiction=="SanDiego" & x$date_week_start %in% window,]
+    x<-x[order(x$date_week_start),]
+    ii<-match(x$date_week_start,wide$date_week_start)
+    stopifnot(!anyNA(ii),all(x$Actual==wide$SanDiego[ii]),all(is.finite(x$Predicted)),all(x$Predicted>=0),!anyDuplicated(x$date_week_start))
+    e<-x$Predicted-x$Actual
+    list(method=method,n=nrow(x),mae=mean(abs(e)),bias=mean(e),rmse=sqrt(mean(e^2)),
+      paired=lapply(seq_len(nrow(x)),function(i)list(target=as.character(x$date_week_start[i]),origin=as.character(x$date_week_start[i]-14L),observed=x$Actual[i],predicted=x$Predicted[i])))
+  })
+  report<-list(schema_version=1,stage="staging",publishable=FALSE,status="retrospective_revised_data",
+    model_revision=REFERENCE_SHA,as_of=as.character(asof),run_id=Sys.getenv("GITHUB_RUN_ID"),
+    window=as.character(window),observed_weeks=sum(window %in% wide$date_week_start),
+    source_sha256=list(sd=sd$sha,aggregate=agg$sha),metrics=results,
+    limitations=c("Not actually issued; current-vintage retrospective with revised observations.",
+      "Full 11-series VAR withheld; reduced VAR mixes surveillance sources.","No ranking with this small sample."))
+  jsonlite::write_json(report,"recent-lookback.json",pretty=TRUE,auto_unbox=TRUE,digits=8)
+  cat("RECENT_LOOKBACK ",jsonlite::toJSON(report,auto_unbox=TRUE,digits=8),"\n",sep="")
+  quit(status=0)
 }
 # Fixed cohort ablations on identical manuscript dates, actual R algorithms.
 hw <- data.frame(Week_Number=seq_len(98),date_week_start=sort(unique(hist$date_week_start)))
