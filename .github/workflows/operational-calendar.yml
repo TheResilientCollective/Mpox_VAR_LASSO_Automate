@@ -1,0 +1,61 @@
+name: Operational calendar repair
+on:
+  push:
+    branches: [fix/operational-calendar]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::BigVAR
+            any::dplyr
+            any::tidyr
+            any::reshape2
+            any::patchwork
+            any::jsonlite
+            any::digest
+      - run: R CMD INSTALL VARLASSOMpox
+      - run: Rscript --no-save --no-restore tests/operational_calendar.R
+      - name: Exercise full available operational cohort with existing runtime interface
+        run: |
+          mkdir -p runtime-input runtime-output
+          curl -fLsS --max-time 90 https://oss.resilientservice.mooo.com/resilentpublic/latest/pathogens/mpox/aggregated/mpox_aggregated.csv -o runtime-input/mpox_combined_weekly.csv
+          echo '{}' > runtime-input/runtime_params.json
+          SIMULATOR_INPUT_DIR="$PWD/runtime-input" SIMULATOR_OUTPUT_DIR="$PWD/runtime-output" SIMULATOR_RUNTIME_PARAMS_FILE="$PWD/runtime-input/runtime_params.json" Rscript --no-save --no-restore main.R
+      - name: Validate candidate and exact cohort
+        run: |
+          python3 - <<'PY'
+          import csv,json,datetime as dt,math
+          source=list(csv.DictReader(open('runtime-input/mpox_combined_weekly.csv')))
+          d=json.load(open('runtime-output/results.json'))['summary']
+          f=list(csv.DictReader(open('runtime-output/forecast_provenance.csv')))
+          assert set(d['model_jurisdictions'])=={r['Jurisdiction'] for r in source}
+          assert not d['publishable'] and d['lambda']==.05 and d['roll_window']==4
+          counts={(r['Jurisdiction'],r['date_week_start']):float(r['Cases']) for r in source if r['Cases'] not in ('','NA')}
+          assert f and any(r['jurisdiction']=='SanDiego' and r['method']=='NAIVE' for r in f)
+          for r in f:
+              o,t=map(dt.date.fromisoformat,(r['forecast_origin'],r['date_week_start']))
+              assert (t-o).days==14 and (r['jurisdiction'],t.isoformat()) not in counts
+              assert math.isfinite(float(r['predicted']))
+              if r['method']=='VAR_LASSO':assert set(r['predictors'].split(';'))==set(d['model_jurisdictions'])
+              if r['method']=='NAIVE':
+                  assert abs(float(r['predicted'])-sum(counts[r['jurisdiction'],str(o-dt.timedelta(weeks=i))] for i in range(4))/4)<1e-8
+          print(json.dumps({'cohort_size':len(d['model_jurisdictions']),'methods':d['methods'],'san_diego':[r for r in f if r['jurisdiction']=='SanDiego'],'var_status':[r for r in d['method_status'] if r['jurisdiction']=='SanDiego' and r['method']=='VAR_LASSO']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operational-repair
+          path: runtime-output/
+          if-no-files-found: warn
