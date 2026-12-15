@@ -24,6 +24,14 @@ jobs:
         run: Rscript --vanilla install_reference.R
       - name: Native model regression and output contract
         run: Rscript --vanilla tests/reference_regression.R --full
+      - name: Audit exact recursive forecast lag dependencies
+        run: Rscript --vanilla tests/reference_lag_audit.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lag-audit
+          path: lag-audit/
+          if-no-files-found: warn
       - name: Reproduce original paper without changing model
         run: Rscript --vanilla tests/paper_reproduction.R
   live-preflight:
