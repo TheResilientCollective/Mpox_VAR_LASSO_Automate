@@ -30,11 +30,16 @@ with sync_playwright() as p:
         chart=page.locator('[aria-label*="Bar chart of Week of Event Date count"]').first
         chart.focus()
         page.keyboard.press("Enter")
+        page.wait_for_timeout(250)
+        # First Enter focuses the marks region; second enters the public marks.
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(250)
         def focused_mark():
             return page.evaluate("""() => {let a=document.activeElement;return {tag:a?.tagName,aria:a?.getAttribute('aria-label'),text:a?.innerText?.slice(0,500),role:a?.getAttribute('role'),active:a?.getAttribute('aria-activedescendant'),live:Array.from(document.querySelectorAll('[aria-live]')).map(n=>n.innerText).filter(Boolean).slice(0,8)}}""")
         marks=[focused_mark()]
         for _ in range(260):
             page.keyboard.press("ArrowRight")
+            page.wait_for_timeout(25)
             m=focused_mark()
             if m!=marks[-1]:marks.append(m)
         print(json.dumps({"public_keyboard_marks":marks[:270]}))
