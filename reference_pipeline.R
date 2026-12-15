@@ -88,9 +88,15 @@ load_reference <- function() {
 }
 
 run_reference <- function(prepared) {
-  load_reference()
   train <- prepared$train
   future <- prepared$future
+  expected <- c("Week_Number","date_week_start",PREDICTORS)
+  if (!identical(names(train),expected) || !identical(names(future),expected))
+    stop("Scientific predictor contract mismatch; no model executed")
+  if (anyNA(train) || nrow(future)!=2L || any(!is.na(future[,PREDICTORS])) ||
+      !identical(as.Date(future$date_week_start), prepared$origin+c(7L,14L)))
+    stop("Invalid prospective training/future contract")
+  load_reference()
   cols <- c("Week_Number","date_week_start","SanDiego")
   tr <- train[,cols,drop=FALSE]
   fu <- future[,cols,drop=FALSE]
