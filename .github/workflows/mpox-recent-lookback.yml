@@ -1,0 +1,47 @@
+name: Mpox recent retrospective
+on:
+  push:
+    branches: ['staging/mpox-r-backtest']
+    paths: ['.github/workflows/mpox-recent-lookback.yml','tests/operational_backtest.R']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - run: Rscript --vanilla install_reference.R
+      - run: Rscript --vanilla tests/operational_backtest.R --recent-only
+      - run: |
+          python3 - <<'PY'
+          import json, datetime as dt
+          d=json.load(open('recent-lookback.json'))
+          assert d['status']=='retrospective_revised_data' and d['publishable'] is False
+          assert len(d['window'])==4
+          for m in d['metrics']:
+              assert m['n']==len(m['paired']) and 0<m['n']<=4
+              for p in m['paired']:
+                  assert p['target'] in d['window']
+                  assert (dt.date.fromisoformat(p['target'])-dt.date.fromisoformat(p['origin'])).days==14
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recent-lookback
+          path: recent-lookback.json
+      - name: Publish only separate experimental report
+        if: github.ref == 'refs/heads/staging/mpox-r-backtest'
+        run: |
+          git config user.name mpox-staging-ci
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git fetch origin refs/heads/staging/mpox-output:refs/remotes/origin/staging/mpox-output
+          git worktree add --detach /tmp/mpox-recent refs/remotes/origin/staging/mpox-output
+          cp recent-lookback.json /tmp/mpox-recent/staging-output/recent-lookback.json
+          git -C /tmp/mpox-recent add staging-output/recent-lookback.json
+          git -C /tmp/mpox-recent diff --cached --quiet || git -C /tmp/mpox-recent commit -m "Separate retrospective recent-month experiment $GITHUB_RUN_ID"
+          git -C /tmp/mpox-recent push origin HEAD:refs/heads/staging/mpox-output
