@@ -98,10 +98,10 @@ run_region <- function(data,j) {
         actual=z$Cases[i+2L],last_observed=z$Cases[i],reason=pred$reason)
     }))))
     split <- floor(length(ends)/2)
-    # Purge an origin between selection and holdout: the t+2 label for the
+    # Purge two origins between selection and holdout: the t+2 label for the
     # last selection origin must precede the first holdout origin.
     selection_dates <- if(split) as.character(z$date_week_start[ends[seq_len(split)]]) else character()
-    holdout_dates <- if(split+2L<=length(ends)) as.character(z$date_week_start[ends[seq.int(split+2L,length(ends))]]) else character()
+    holdout_dates <- if(split+3L<=length(ends)) as.character(z$date_week_start[ends[seq.int(split+3L,length(ends))]]) else character()
     back$partition <- ifelse(back$origin %in% selection_dates,"selection",ifelse(back$origin %in% holdout_dates,"holdout","purged"))
     write.csv(back,file.path(outdir,paste0(j,"-backtest.csv")),row.names=FALSE,na="")
     selection <- setNames(lapply(methods,function(m)score(back[back$partition=="selection"&back$method==m,])),methods)
