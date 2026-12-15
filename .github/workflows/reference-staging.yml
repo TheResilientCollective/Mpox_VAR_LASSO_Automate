@@ -15,6 +15,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.head_ref == 'staging/mpox-reference-v2'
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -27,6 +29,34 @@ jobs:
         run: Rscript --vanilla install_reference.R
       - name: Five-model prospective smoke
         run: Rscript --vanilla tests/reference_regression.R --full
+      - name: Run shadow models on current public data
+        run: Rscript --vanilla staging_live.R
+      - name: Verify staging data contract
+        run: |
+          python3 - <<'PY'
+          import json, math, datetime
+          d=json.load(open('staging-output/status.json'))
+          assert d['schema_version']==1 and d['stage']=='staging' and d['publishable'] is False
+          assert d['reference_status']=='withheld'
+          for m in d['models']:
+            if m['status']=='experimental':
+              assert math.isfinite(m['predicted']) and m['predicted']>=0
+              assert (datetime.date.fromisoformat(m['target'])-datetime.date.fromisoformat(m['origin'])).days==14
+              assert m['target']>max(x['date'] for x in d['observations'])
+            else: assert 'predicted' not in m
+          PY
+      - name: Publish isolated staging manifest only
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/staging/mpox-reference-v2'
+        run: |
+          git config user.name 'mpox-staging-ci'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git fetch origin refs/heads/staging/mpox-output:refs/remotes/origin/staging/mpox-output
+          git worktree add --detach /tmp/mpox-output refs/remotes/origin/staging/mpox-output
+          mkdir -p /tmp/mpox-output/staging-output
+          cp staging-output/status.json /tmp/mpox-output/staging-output/status.json
+          git -C /tmp/mpox-output add staging-output/status.json
+          git -C /tmp/mpox-output diff --cached --quiet || git -C /tmp/mpox-output commit -m "Staging-only model status $GITHUB_RUN_ID"
+          git -C /tmp/mpox-output push origin HEAD:refs/heads/staging/mpox-output
       - name: Reproduce paper with recovered workbook
         run: Rscript --vanilla tests/paper_reproduction.R
   public-source-audit:
