@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: mpox-reference-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -24,3 +27,13 @@ jobs:
         run: Rscript --vanilla install_reference.R
       - name: Five-model prospective smoke
         run: Rscript --vanilla tests/reference_regression.R --full
+      - name: Reproduce paper with recovered workbook
+        run: Rscript --vanilla tests/paper_reproduction.R
+  public-source-audit:
+    if: github.event_name != 'pull_request' || github.head_ref == 'staging/mpox-reference-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only live data inventory
+        run: python3 tests/audit_live_sources.py
