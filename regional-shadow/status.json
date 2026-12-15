@@ -4,7 +4,7 @@
   "publishable": false,
   "as_of": "2026-12-14",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "commit": "eed0c5ecf6244998632bf39f72fba369124758ac",
+  "commit": "64779744b11d2002c438e0c57d44f1c4ee26ce32",
   "source_sha256": {
     "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
     "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
@@ -82,6 +82,7 @@
       "training_start": "2023-01-08",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -233,10 +234,13 @@
             "upward_mae": 5.28040383
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "ARIMA",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "ARIMA",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -247,7 +251,8 @@
       "omitted_before_contiguous_tail": 0,
       "training_start": "2023-01-08",
       "origin": "2026-11-22",
-      "target": "2026-12-06",
+      "target": "2026-12-13",
+      "horizon_weeks": 3,
       "observations": [
         {
           "date": "2026-08-09",
@@ -316,76 +321,78 @@
       ],
       "last_observed": 2,
       "age_days": 22,
-      "target_relation": "past_week",
-      "status": "withheld",
-      "reason": "Stale target or source",
-      "models": [],
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Experimental persistence fallback for reporting delay; selected model did not pass validation",
+      "models": {
+        "PERSISTENCE": {
+          "value": 2,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 7,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 5.33566449,
+          "reason": null
+        }
+      },
       "validation": {
         "vintage": "latest_revised_snapshot_not_as_issued",
         "selection": {
           "PERSISTENCE": {
             "n": 26,
-            "mae": 3.46153846,
-            "rmse": 4.53193795,
-            "bias": 0.76923077,
-            "upward_mae": 5
+            "mae": 2.84615385,
+            "rmse": 3.55181427,
+            "bias": 1,
+            "upward_mae": 2.4
           },
           "MEAN4": {
             "n": 26,
-            "mae": 2.75,
-            "rmse": 3.23814406,
-            "bias": 1.36538462,
-            "upward_mae": 2.21428571
-          },
-          "AR_LASSO": {
-            "n": 26,
-            "mae": 3.12535444,
-            "rmse": 3.73978791,
-            "bias": 1.22187518,
-            "upward_mae": 3.34048759
+            "mae": 2.76923077,
+            "rmse": 3.24407744,
+            "bias": 1.69230769,
+            "upward_mae": 2.35
           },
           "ARIMA": {
             "n": 26,
-            "mae": 2.8162541,
-            "rmse": 3.49411968,
-            "bias": 0.67909739,
-            "upward_mae": 3.39739954
+            "mae": 2.71713831,
+            "rmse": 3.10689538,
+            "bias": 1.14065827,
+            "upward_mae": 2.02216223
           }
         },
         "holdout": {
           "PERSISTENCE": {
-            "n": 24,
-            "mae": 2.5,
-            "rmse": 3.21455025,
-            "bias": -0.33333333,
-            "upward_mae": 3.09090909
+            "n": 23,
+            "mae": 2.39130435,
+            "rmse": 4.0054311,
+            "bias": -0.56521739,
+            "upward_mae": 3.4
           },
           "MEAN4": {
-            "n": 24,
-            "mae": 2.22916667,
-            "rmse": 3.46034078,
-            "bias": -0.8125,
-            "upward_mae": 3.27272727
-          },
-          "AR_LASSO": {
-            "n": 24,
-            "mae": 2.20300322,
-            "rmse": 3.2034175,
-            "bias": -0.57342674,
-            "upward_mae": 3.03016393
+            "n": 23,
+            "mae": 2.60869565,
+            "rmse": 4.01153229,
+            "bias": -1.13043478,
+            "upward_mae": 3.85
           },
           "ARIMA": {
-            "n": 24,
-            "mae": 2.20456135,
-            "rmse": 3.23988206,
-            "bias": -0.60173025,
-            "upward_mae": 3.05606059
+            "n": 23,
+            "mae": 2.46998793,
+            "rmse": 3.84695677,
+            "bias": -0.88466783,
+            "upward_mae": 3.64394653
           }
         },
+        "horizon_weeks": 3,
         "selection_origins": 26,
-        "holdout_origins": 24,
-        "selected_candidate": "MEAN4",
-        "holdout_baseline_gate": true
+        "holdout_origins": 23,
+        "selected_candidate": "ARIMA",
+        "holdout_baseline_gate": false,
+        "display_method": "PERSISTENCE",
+        "display_policy": "extended_horizon_persistence_fallback"
       }
     },
     {
@@ -397,6 +404,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -548,10 +556,13 @@
             "upward_mae": 3.53740741
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "MEAN4",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "MEAN4",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -563,6 +574,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -714,10 +726,13 @@
             "upward_mae": 1.888253
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "PERSISTENCE",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -729,6 +744,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -880,10 +896,13 @@
             "upward_mae": 3.60742841
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "PERSISTENCE",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -895,6 +914,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -1046,10 +1066,13 @@
             "upward_mae": 1.02986791
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "PERSISTENCE",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -1061,6 +1084,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -1212,10 +1236,13 @@
             "upward_mae": 13.21975152
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "PERSISTENCE",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
       }
     },
     {
@@ -1227,6 +1254,7 @@
       "training_start": "2023-12-31",
       "origin": "2026-11-29",
       "target": "2026-12-13",
+      "horizon_weeks": 2,
       "observations": [
         {
           "date": "2026-08-16",
@@ -1378,10 +1406,13 @@
             "upward_mae": 3.2288991
           }
         },
+        "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
         "selected_candidate": "AR_LASSO",
-        "holdout_baseline_gate": true
+        "holdout_baseline_gate": true,
+        "display_method": "AR_LASSO",
+        "display_policy": "validated_selection"
       }
     }
   ],
@@ -1390,5 +1421,6 @@
     "Aggregate series may differ from research raw counts; no mixed historical sources.",
     "No calibrated intervals or public publication; native VAR-LASSO unchanged."
   ],
-  "validation_status": "passed_regional_contract_checks"
+  "validation_status": "passed_regional_contract_checks",
+  "run_id": "49477443803"
 }
