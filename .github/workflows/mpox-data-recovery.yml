@@ -50,8 +50,13 @@ jobs:
       - run: pip install playwright
       - run: playwright install --with-deps chromium
       - run: python tests/verify_staging_frontend.py
+      - name: Inspect Philadelphia public view in browser
+        if: always()
+        run: python tests/inspect_philadelphia_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mpox-staging-mobile
-          path: staging-mobile.png
+          path: |
+            staging-mobile.png
+            philadelphia-public-dashboard.png
