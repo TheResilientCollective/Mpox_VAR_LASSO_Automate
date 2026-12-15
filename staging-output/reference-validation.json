@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "stage": "staging",
+  "publishable": false,
+  "status": "paper_reproduced",
+  "run_id": "49455563866",
+  "job_id": "152239569882",
+  "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
+  "workbook_sha256": "b738d54094aee2a8d40934c14e5183991f09f5a76ba96858cce5190cc942e018",
+  "target_weeks": 45,
+  "table2_tolerance": 0.03,
+  "metrics": [
+    {
+      "method": "VAR_LASSO",
+      "slope_weighted_rmse": 1.7979,
+      "slope_weighted_mae": 1.5076,
+      "slope_weighted_bias": -1.0893
+    },
+    {
+      "method": "AR_LASSO",
+      "slope_weighted_rmse": 2.529,
+      "slope_weighted_mae": 2.0652,
+      "slope_weighted_bias": -1.9542
+    },
+    {
+      "method": "NB_AR_LASSO",
+      "slope_weighted_rmse": 2.7092,
+      "slope_weighted_mae": 2.2541,
+      "slope_weighted_bias": -2.2186
+    },
+    {
+      "method": "ARIMA",
+      "slope_weighted_rmse": 2.6978,
+      "slope_weighted_mae": 2.2765,
+      "slope_weighted_bias": -2.1832
+    },
+    {
+      "method": "NAIVE",
+      "slope_weighted_rmse": 2.4622,
+      "slope_weighted_mae": 1.875,
+      "slope_weighted_bias": -1.8125
+    }
+  ],
+  "models": [
+    {
+      "method": "AR_LASSO",
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 8.118384,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "NB_AR_LASSO",
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 6.945737,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "ARIMA",
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 5.555584,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "NAIVE",
+      "variant": "local_only",
+      "status": "experimental",
+      "predicted": 8,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    },
+    {
+      "method": "VAR_LASSO",
+      "variant": "reduced_9_series_mixed_source",
+      "status": "experimental",
+      "predicted": 6.780421,
+      "origin": "2026-11-29",
+      "target": "2026-12-13"
+    }
+  ],
+  "limitations": [
+    "Numerical results transcribed programmatically from completed CI logs.",
+    "Current VAR uses reduced nine-series mixed-source cohort; complete reference forecast withheld."
+  ]
+}
