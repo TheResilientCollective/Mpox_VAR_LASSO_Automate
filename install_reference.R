@@ -1,6 +1,7 @@
 # Run at image-build time. Fetch the immutable public commit using git, not the
 # GitHub contents API (which failed in CI with the bundled remotes PAT).
-options(repos=c(CRAN="https://cloud.r-project.org"))
+if (identical(unname(getOption("repos")[1]),"@CRAN@")) options(repos=c(CRAN="https://cloud.r-project.org"))
+options(Ncpus=2L)
 pkgs <- c("remotes","jsonlite","digest","dplyr","tidyr","tibble","forecast",
           "BigVAR","mpath","reshape2","patchwork","ggplot2","readxl")
 missing <- setdiff(pkgs, rownames(installed.packages()))
