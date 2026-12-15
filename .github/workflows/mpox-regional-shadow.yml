@@ -5,7 +5,10 @@ on:
     paths: ['regional_shadow.R', '.github/workflows/mpox-regional-shadow.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: mpox-regional-shadow
+  cancel-in-progress: false
 jobs:
   regional-shadow:
     runs-on: ubuntu-latest
@@ -59,3 +62,28 @@ jobs:
           path: regional-shadow/
           retention-days: 30
           if-no-files-found: warn
+      - name: Publish isolated regional preview feed
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('regional-shadow/regional-status.json')
+          d=json.loads(p.read_text())
+          assert d['stage']=='regional_shadow' and d['publishable'] is False
+          for r in d['regions']:
+              if r['status']=='experimental':
+                  obs=r['observations']
+                  assert len(obs)==16 and obs[-1]['date']==r['origin'] and obs[-1]['cases']==r['last_observed']
+          d['validation_status']='passed_regional_contract_checks'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+          git config user.name mpox-regional-ci
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git fetch origin refs/heads/staging/mpox-regional-output:refs/remotes/origin/staging/mpox-regional-output
+          git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-regional-output
+          mkdir -p /tmp/mpox-regional/regional-shadow
+          cp regional-shadow/regional-status.json /tmp/mpox-regional/regional-shadow/status.json
+          git -C /tmp/mpox-regional add regional-shadow/status.json
+          if ! git -C /tmp/mpox-regional diff --cached --quiet; then
+            git -C /tmp/mpox-regional commit -m "Verified regional preview run ${GITHUB_RUN_ID}"
+            git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-regional-output
+          fi
