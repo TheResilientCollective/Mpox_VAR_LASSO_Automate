@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "stage": "staging",
+  "publishable": false,
+  "status": "retrospective_revised_data",
+  "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
+  "as_of": "2026-12-14",
+  "run_id": "49462561866",
+  "window": ["2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06"],
+  "observed_weeks": 3,
+  "source_sha256": {
+    "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
+    "aggregate": "aff8d672c82d371bf6461fe8c229684273ded51ce5c6c5314e38b7059e1d169f"
+  },
+  "metrics": [
+    {
+      "method": "AR_LASSO",
+      "n": 3,
+      "mae": 6.51465586,
+      "bias": 6.132586,
+      "rmse": 7.78390006,
+      "paired": [
+        {
+          "target": "2026-11-15",
+          "origin": "2026-11-01",
+          "observed": 14,
+          "predicted": 13.4268952
+        },
+        {
+          "target": "2026-11-22",
+          "origin": "2026-11-08",
+          "observed": 6,
+          "predicted": 16.34915404
+        },
+        {
+          "target": "2026-11-29",
+          "origin": "2026-11-15",
+          "observed": 8,
+          "predicted": 16.62170876
+        }
+      ]
+    },
+    {
+      "method": "NB_AR_LASSO",
+      "n": 3,
+      "mae": 6.78241808,
+      "bias": 6.33993816,
+      "rmse": 8.0610198,
+      "paired": [
+        {
+          "target": "2026-11-15",
+          "origin": "2026-11-01",
+          "observed": 14,
+          "predicted": 13.33628012
+        },
+        {
+          "target": "2026-11-22",
+          "origin": "2026-11-08",
+          "observed": 6,
+          "predicted": 15.21773442
+        },
+        {
+          "target": "2026-11-29",
+          "origin": "2026-11-15",
+          "observed": 8,
+          "predicted": 18.46579995
+        }
+      ]
+    },
+    {
+      "method": "ARIMA",
+      "n": 3,
+      "mae": 3.49534147,
+      "bias": 2.48522757,
+      "rmse": 3.79747023,
+      "paired": [
+        {
+          "target": "2026-11-15",
+          "origin": "2026-11-01",
+          "observed": 14,
+          "predicted": 12.48482916
+        },
+        {
+          "target": "2026-11-22",
+          "origin": "2026-11-08",
+          "observed": 6,
+          "predicted": 11.08895432
+        },
+        {
+          "target": "2026-11-29",
+          "origin": "2026-11-15",
+          "observed": 8,
+          "predicted": 11.88189924
+        }
+      ]
+    },
+    {
+      "method": "NAIVE",
+      "n": 3,
+      "mae": 6.33333333,
+      "bias": 6.33333333,
+      "rmse": 6.35085296,
+      "paired": [
+        {
+          "target": "2026-11-15",
+          "origin": "2026-11-01",
+          "observed": 14,
+          "predicted": 20
+        },
+        {
+          "target": "2026-11-22",
+          "origin": "2026-11-08",
+          "observed": 6,
+          "predicted": 13
+        },
+        {
+          "target": "2026-11-29",
+          "origin": "2026-11-15",
+          "observed": 8,
+          "predicted": 14
+        }
+      ]
+    },
+    {
+      "method": "VAR_LASSO_9_MIXED",
+      "n": 3,
+      "mae": 4.60681661,
+      "bias": 4.60681661,
+      "rmse": 6.28260424,
+      "paired": [
+        {
+          "target": "2026-11-15",
+          "origin": "2026-11-01",
+          "observed": 14,
+          "predicted": 24.35677625
+        },
+        {
+          "target": "2026-11-22",
+          "origin": "2026-11-08",
+          "observed": 6,
+          "predicted": 6.12684203
+        },
+        {
+          "target": "2026-11-29",
+          "origin": "2026-11-15",
+          "observed": 8,
+          "predicted": 11.33683155
+        }
+      ]
+    }
+  ],
+  "limitations": ["Not actually issued; current-vintage retrospective with revised observations.", "Full 11-series VAR withheld; reduced VAR mixes surveillance sources.", "No ranking with this small sample."]
+}
