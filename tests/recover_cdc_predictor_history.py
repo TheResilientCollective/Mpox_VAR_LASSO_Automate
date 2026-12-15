@@ -43,10 +43,10 @@ for r in rows:
         n=Decimal(str(v))
         if not n.is_finite() or n<0 or n!=n.to_integral_value():raise ValueError("Invalid case count")
         count=int(n)
-    elif flag=="-":
-        if v is not None and Decimal(str(v))!=0:raise ValueError("Conflicting no-case flag")
+    elif flag=="-" and (v is None or Decimal(str(v))==0):
         count=0
-    records.append({"Jurisdiction":j,"date_week_start":str(week_start(int(r["year"]),int(r["week"]))),"Cases":count,"m1_flag":flag,"label":r["label"],"source":"CDC NNDSS current report-week"})
+    # Conflicting flag/count pairs are retained as unavailable, never forced to zero.
+    records.append({"Jurisdiction":j,"date_week_start":str(week_start(int(r["year"]),int(r["week"]))),"Cases":count,"m1_raw":v,"m1_flag":flag,"label":r["label"],"source":"CDC NNDSS current report-week"})
 keys=Counter((r["Jurisdiction"],r["date_week_start"]) for r in records)
 if any(n>1 for n in keys.values()):raise RuntimeError("Ambiguous source keys: "+str([k for k,n in keys.items() if n>1][:10]))
 if not records:raise RuntimeError("No recognized source records")
@@ -57,8 +57,8 @@ it=wb.active.values; cols=next(it); hist={}
 for row in it:
     r=dict(zip(cols,row));j=r.get("Jurisdiction");d=r.get("date_week_start")
     if j in names.values() and d is not None:hist[j,str(d)[:10]]=r.get("Cases")
-for j in names.values():
+for j in dict.fromkeys(names.values()):
     x=[r for r in records if r["Jurisdiction"]==j]; valid=[r for r in x if r["Cases"] is not None]
     overlap=[r for r in valid if (j,r["date_week_start"]) in hist]
-    print(json.dumps({"predictor":j,"rows":len(x),"first":min((r["date_week_start"] for r in valid),default=None),"last":max((r["date_week_start"] for r in valid),default=None),"year2023_valid":sum(r["date_week_start"].startswith("2023") for r in valid),"missing":len(x)-len(valid),"overlap":len(overlap),"equal":sum(r["Cases"]==hist[j,r["date_week_start"]] for r in overlap)}),flush=True)
+    print(json.dumps({"predictor":j,"rows":len(x),"first":min((r["date_week_start"] for r in valid),default=None),"last":max((r["date_week_start"] for r in valid),default=None),"year2023_valid":sum(r["date_week_start"].startswith("2023") for r in valid),"missing":len(x)-len(valid),"conflicting_no_case_flags":sum(r["m1_flag"]=="-" and r["Cases"] is None for r in x),"overlap":len(overlap),"equal":sum(r["Cases"]==hist[j,r["date_week_start"]] for r in overlap)}),flush=True)
 print("Candidate report-week series only; no research input splicing or publication.")
