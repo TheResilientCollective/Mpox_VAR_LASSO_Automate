@@ -72,7 +72,7 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
                        date_week_start=origin+c(7L,14L))
   for (j in PREDICTORS) future[[j]] <- NA_real_
   list(train=train, future=future, origin=origin, target=target, as_of=as_of,
-       last_by_jur=as.list(format(as.Date(last_by_jur, origin="1970-01-01"))),
+       last_by_jur=as.list(setNames(format(as.Date(last_by_jur, origin="1970-01-01")), PREDICTORS)),
        data=data)
 }
 
@@ -149,7 +149,11 @@ write_reference <- function(prepared, result, input_file, output_dir) {
     training_weeks=nrow(prepared$train), jurisdictions=list("SanDiego"),
     predictors=as.list(PREDICTORS), latest_completed_by_jurisdiction=prepared$last_by_jur,
     methods=as.list(METHODS), lambda=0.1, var_lags=25L, ar_lags=8L,
-    uncertainty="not calibrated; intentionally absent")
+    uncertainty="not calibrated; intentionally absent",
+    r_version=R.version.string,
+    dependency_versions=as.list(setNames(vapply(c("MpoxTimeSeriesForecastingSD","BigVAR","mpath","forecast","dplyr","tidyr"),
+      function(p) as.character(utils::packageVersion(p)), character(1)),
+      c("MpoxTimeSeriesForecastingSD","BigVAR","mpath","forecast","dplyr","tidyr"))))
   jsonlite::write_json(list(summary=summary, plots=list(), history=list(),
     output_manifest=list("mpox_forecasts.csv","var_coefficients.csv")), file.path(output_dir,"results.json"),
     auto_unbox=TRUE, pretty=TRUE)
