@@ -1,0 +1,91 @@
+name: Mpox scheduled regional estimates
+on:
+  schedule:
+    - cron: '53 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mpox-regional-shadow
+  cancel-in-progress: false
+jobs:
+  regional-shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eed0c5ecf6244998632bf39f72fba369124758ac
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install pinned reference methods
+        run: Rscript --vanilla install_reference.R
+      - name: Evaluate all eight regions on live snapshot
+        run: GITHUB_SHA=$(git rev-parse HEAD) Rscript --vanilla regional_shadow.R
+      - name: Verify shadow result contract and summarize
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, datetime as dt, math, hashlib, os
+          p=pathlib.Path('regional-shadow')
+          d=json.loads((p/'regional-status.json').read_text())
+          assert d['stage']=='regional_shadow' and d['publishable'] is False
+          assert d['commit']=='eed0c5ecf6244998632bf39f72fba369124758ac'
+          for k,v in d['source_sha256'].items():
+              assert hashlib.sha256((p/(k+'.csv')).read_bytes()).hexdigest()==v
+          expected=['SanDiego','LA','Washington','Texas','Illinois','Florida','Georgia','NewYorkCity']
+          assert [r['jurisdiction'] for r in d['regions']]==expected
+          lines=['|Jurisdiction|Origin|Target|Status|Selected model|Holdout MAE|Persistence MAE|','|---|---|---|---|---|---:|---:|']
+          for r in d['regions']:
+              v=r.get('validation') or {}
+              m=v.get('selected_candidate')
+              if 'origin' in r:
+                  o,t=map(dt.date.fromisoformat,(r['origin'],r['target']))
+                  assert o.weekday()==6 and (t-o).days==14
+              if r['status']=='experimental':
+                  assert r['target_relation']!='past_week' and r['age_days']<=20
+                  assert r['models']['PERSISTENCE']['value']==r['last_observed']
+                  for x in r['models'].values():
+                      assert x['value'] is None or (math.isfinite(x['value']) and x['value']>=0)
+              else:
+                  assert r['status']=='withheld' and r.get('reason')
+              h=v.get('holdout',{})
+              lines.append('|'+ '|'.join(str(x) for x in [r['jurisdiction'],r.get('origin','—'),r.get('target','—'),r['status'],m or '—',h.get(m,{}).get('mae','—'),h.get('PERSISTENCE',{}).get('mae','—')])+'|')
+          text='\n'.join(lines)+'\n\nShadow only. Latest revised vintage, not as-issued performance. No deployment.\n'
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(text)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mpox-regional-shadow
+          path: regional-shadow/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Publish isolated regional preview feed
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('regional-shadow/regional-status.json')
+          d=json.loads(p.read_text())
+          assert d['stage']=='regional_shadow' and d['publishable'] is False
+          for r in d['regions']:
+              if r['status']=='experimental':
+                  obs=r['observations']
+                  assert len(obs)==16 and obs[-1]['date']==r['origin'] and obs[-1]['cases']==r['last_observed']
+          d['validation_status']='passed_regional_contract_checks'
+          d['run_id']=__import__('os').environ['GITHUB_RUN_ID']
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+          git config user.name mpox-regional-ci
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git fetch origin refs/heads/staging/mpox-regional-output:refs/remotes/origin/staging/mpox-regional-output
+          git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-regional-output
+          mkdir -p /tmp/mpox-regional/regional-shadow
+          cp regional-shadow/regional-status.json /tmp/mpox-regional/regional-shadow/status.json
+          git -C /tmp/mpox-regional add regional-shadow/status.json
+          if ! git -C /tmp/mpox-regional diff --cached --quiet; then
+            git -C /tmp/mpox-regional commit -m "Verified regional preview run ${GITHUB_RUN_ID}"
+            git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-regional-output
+          fi
