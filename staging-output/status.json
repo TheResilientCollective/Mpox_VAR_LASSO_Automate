@@ -7,7 +7,7 @@
   "reason": "Missing required predictor(s): Philadelphia",
   "as_of": "2026-12-14",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "run_id": "49465960384",
+  "run_id": "49470035667",
   "commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "source_sha256": {
     "sd": "92a3fa440c002df36d8db0707b277c73adf4b5337a97d0ca896f8af6fe07a11b",
@@ -266,9 +266,8 @@
     "Reduced VAR excludes LA and Philadelphia and mixes original research and adjusted public counts.",
     "No calibrated prediction intervals. No production publication."
   ],
-  "execution_route": "verified_reference_bootstrap",
+  "execution_route": "scheduled_github_actions_reference_fallback",
   "validation_status": "passed_existing_data_checks",
-  "validation_run_id": "49469195036",
   "reference_code_commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "issue_relation": "current_week",
   "eligible_for_future_forecast": false
