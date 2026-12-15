@@ -82,9 +82,12 @@ jobs:
           git config user.email github-actions[bot]@users.noreply.github.com
           git fetch origin refs/heads/staging/mpox-regional-output:refs/remotes/origin/staging/mpox-regional-output
           git worktree add --detach /tmp/mpox-regional refs/remotes/origin/staging/mpox-regional-output
-          mkdir -p /tmp/mpox-regional/regional-shadow
+          mkdir -p /tmp/mpox-regional/regional-shadow /tmp/mpox-regional/regional-shadow/issued-runs
           cp regional-shadow/regional-status.json /tmp/mpox-regional/regional-shadow/status.json
-          git -C /tmp/mpox-regional add regional-shadow/status.json
+          record="/tmp/mpox-regional/regional-shadow/issued-runs/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          test ! -e "$record"
+          cp regional-shadow/regional-status.json "$record"
+          git -C /tmp/mpox-regional add regional-shadow/status.json regional-shadow/issued-runs
           if ! git -C /tmp/mpox-regional diff --cached --quiet; then
             git -C /tmp/mpox-regional commit -m "Verified regional preview run ${GITHUB_RUN_ID}"
             git -C /tmp/mpox-regional push origin HEAD:refs/heads/staging/mpox-regional-output
