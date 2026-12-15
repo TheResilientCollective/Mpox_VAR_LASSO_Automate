@@ -56,7 +56,7 @@ predict_one <- function(z,j,method,horizon=2L) {
     else if(method=="MEAN4") v <- mean(tail(z$Cases,4))
     else if(horizon>2L && method=="ARIMA") {
       # Native multi-step ARIMA forecast; retain upstream t+2 implementation unchanged.
-      fit <- forecast::auto.arima(z$Cases,max.p=8)
+      fit <- forecast::auto.arima(z$Cases,max.p=8,seasonal=FALSE)
       v <- max(0,as.numeric(forecast::forecast(fit,h=horizon)$mean[horizon]))
     } else {
       stopifnot(horizon==2L)
@@ -108,14 +108,14 @@ run_region <- function(data,j) {
         actual=z$Cases[i+horizon],last_observed=z$Cases[i],reason=pred$reason)
     }))))
     split <- floor(length(ends)/2)
-    # Purge two origins between selection and holdout: the t+2 label for the
+    # Purge horizon origins between selection and holdout: the target label for the
     # last selection origin must precede the first holdout origin.
     selection_dates <- if(split) as.character(z$date_week_start[ends[seq_len(split)]]) else character()
     holdout_dates <- if(split+horizon+1L<=length(ends)) as.character(z$date_week_start[ends[seq.int(split+horizon+1L,length(ends))]]) else character()
     back$partition <- ifelse(back$origin %in% selection_dates,"selection",ifelse(back$origin %in% holdout_dates,"holdout","purged"))
     write.csv(back,file.path(outdir,paste0(j,"-backtest.csv")),row.names=FALSE,na="")
     selection <- setNames(lapply(candidates,function(m)score(back[back$partition=="selection"&back$method==m,])),candidates)
-    holdout <- setNames(lapply(methods,function(m)score(back[back$partition=="holdout"&back$method==m,])),candidates)
+    holdout <- setNames(lapply(candidates,function(m)score(back[back$partition=="holdout"&back$method==m,])),candidates)
     candidate <- NULL
     if(length(selection_dates)>=12L && length(holdout_dates)>=12L) {
       eligible <- candidates[vapply(selection,function(s)s$n==length(selection_dates),logical(1))]
@@ -131,6 +131,7 @@ run_region <- function(data,j) {
   if(any(data$Jurisdiction==j & data$date_week_start>=target & !is.na(data$Cases))) {info$reason <- "Target or later observation already present"; return(info)}
   if(target<issue) {info$reason <- "Stale target or source"; return(info)}
   info$models <- setNames(lapply(candidates,function(m)predict_one(z,j,m,horizon)),candidates)
+  if(!isTRUE(info$validation$holdout_baseline_gate) || !is.finite(info$models[[info$validation$selected_candidate]]$value)) {info$reason <- "Horizon-specific validation or selected model failed"; return(info)}
   info$status <- "experimental"
   info$reason <- "Shadow only; source semantics, as-issued performance and public promotion not certified"
   info
