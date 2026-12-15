@@ -1,0 +1,105 @@
+name: Operational mpox basic models
+# Independent execution fallback while the native ResilientSims migration is pending.
+# No changes to the legacy simulator or public S3 objects.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mpox-basic-operational.yml']
+  schedule:
+    - cron: '23 15 * * *'
+  workflow_dispatch:
+concurrency:
+  group: mpox-basic-operational
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install pinned reference algorithms
+        run: Rscript --vanilla install_reference.R
+      - name: Run existing surveillance data through validated reference algorithms
+        run: |
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          Rscript --vanilla staging_live.R
+      - name: Validate live result, data freshness, and persistence
+        run: |
+          python3 - <<'PY'
+          import csv,datetime as dt,hashlib,io,json,math,pathlib,urllib.request
+          from zoneinfo import ZoneInfo
+          d=json.load(open('staging-output/status.json'))
+          assert d['stage']=='staging' and d['publishable'] is False and d['reference_status']=='withheld'
+          assert d['model_revision']=='251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3'
+          assert d['commit']=='6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8'
+          base='https://oss.resilientservice.mooo.com/resilentpublic/latest/pathogens/mpox/'
+          pathlib.Path('input-snapshots').mkdir(exist_ok=True)
+          raw={}
+          for key,path in [('sd','california/mpox_sd_weekly_basic.csv'),('aggregate','aggregated/mpox_aggregated.csv')]:
+              with urllib.request.urlopen(base+path,timeout=40) as r: raw[key]=r.read()
+              assert hashlib.sha256(raw[key]).hexdigest()==d['source_sha256'][key], 'Source changed mid-run; no promotion'
+              pathlib.Path('input-snapshots/'+key+'.csv').write_bytes(raw[key])
+          def read(b):
+              out={}
+              for r in csv.DictReader(io.StringIO(b.decode('utf-8-sig'))):
+                  if r['Jurisdiction']!='SanDiego':continue
+                  t=dt.date.fromisoformat(r['date_week_start'])
+                  v=float(r['Cases'])
+                  assert t.weekday()==6 and t not in out and math.isfinite(v) and v>=0 and v.is_integer()
+                  out[t]=int(v)
+              return out
+          local=read(raw['sd'])
+          assert local==read(raw['aggregate'])
+          today=dt.datetime.now(ZoneInfo('America/Los_Angeles')).date()
+          issue=today-dt.timedelta(days=(today.weekday()+1)%7)
+          o=dt.date.fromisoformat(d['origin']);t=dt.date.fromisoformat(d['target'])
+          assert d['as_of']==str(today) and o==max(x for x in local if x<issue) and t-o==dt.timedelta(days=14)
+          assert all((b-a).days==7 for a,b in zip(sorted(local),sorted(local)[1:]))
+          assert all(local[dt.date.fromisoformat(x['date'])]==x['cases'] for x in d['observations'])
+          eligible=t>=issue and (today-o).days<=20
+          methods={m['method']:m for m in d['models'] if m['status']=='experimental'}
+          if eligible:
+              assert {'AR_LASSO','NB_AR_LASSO','ARIMA','NAIVE'}<=methods.keys()
+              assert methods['NAIVE']['predicted']==local[o]
+          else: assert not methods
+          for m in methods.values():
+              assert m['origin']==str(o) and m['target']==str(t) and math.isfinite(m['predicted']) and m['predicted']>=0
+          d['execution_route']='scheduled_github_actions_reference_fallback'
+          d['validation_status']='passed_existing_data_checks'
+          d['reference_code_commit']=d['commit']
+          d['issue_relation']='future_week' if t>today else 'current_week' if t>=issue else 'past_week'
+          d['eligible_for_future_forecast']=eligible and t>today
+          pathlib.Path('staging-output/status.json').write_text(json.dumps(d,indent=2)+'\n')
+          print(json.dumps({'status':'VALIDATED_BASIC_MODELS','origin':str(o),'target':str(t),'eligible_future':d['eligible_for_future_forecast'],'models':{k:m['predicted'] for k,m in methods.items()}}))
+          PY
+      - name: Preserve real input and output evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpox-basic-run
+          path: |
+            staging-output/status.json
+            input-snapshots/*.csv
+          retention-days: 90
+      - name: Publish isolated validated basic-model status and immutable run record
+        run: |
+          git config user.name mpox-basic-ci
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git fetch origin refs/heads/operational/mpox-basic-output:refs/remotes/origin/operational/mpox-basic-output
+          git worktree add --detach /tmp/mpox-basic refs/remotes/origin/operational/mpox-basic-output
+          mkdir -p /tmp/mpox-basic/staging-output /tmp/mpox-basic/issued-runs
+          cp staging-output/status.json /tmp/mpox-basic/staging-output/status.json
+          # An immutable record per execution, including current-week estimates.
+          # Only records explicitly eligible_for_future_forecast may count as issued predictions.
+          test ! -e /tmp/mpox-basic/issued-runs/${GITHUB_RUN_ID}.json
+          cp staging-output/status.json /tmp/mpox-basic/issued-runs/${GITHUB_RUN_ID}.json
+          git -C /tmp/mpox-basic add staging-output/status.json issued-runs/${GITHUB_RUN_ID}.json
+          git -C /tmp/mpox-basic commit -m "Validated basic mpox run $GITHUB_RUN_ID"
+          git -C /tmp/mpox-basic push origin HEAD:refs/heads/operational/mpox-basic-output
