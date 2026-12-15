@@ -1,0 +1,22 @@
+name: Mpox operational UI acceptance
+on:
+  push:
+    branches: ['staging/mpox-data-recovery']
+    paths: ['tests/verify_operational_candidate.py','.github/workflows/mpox-operational-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python3 -u tests/verify_operational_candidate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: operational-mpox-dashboard
+          path: mpox-corrected-*.png
