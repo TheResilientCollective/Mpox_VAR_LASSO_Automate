@@ -33,6 +33,8 @@ g <- d[!(d$Jurisdiction=="LosAngelesCounty" & d$date_week_start>"2026-08-16"),]
 expect_error(prepare_reference(g,"2026-12-14"),"Common origin stale")
 g <- d; g$date_week_start[1] <- "2025-01-06"
 expect_error(prepare_reference(g,"2026-12-14"),"Input dates must be Sundays")
+g <- d; g$Cases <- as.character(g$Cases); g$Cases[1] <- "withheld"
+expect_error(prepare_reference(g,"2026-12-14"),"Unparseable case count")
 g <- d; g$Cases[1] <- -1
 expect_error(prepare_reference(g,"2026-12-14"),"Cases must be nonnegative")
 g <- d[d$date_week_start<="2026-11-29" | d$Jurisdiction=="SanDiego",]
@@ -60,6 +62,19 @@ if ("--full" %in% commandArgs(trailingOnly=TRUE)) {
   stopifnot(sum(csv$type=="forecast")==5L, !meta$summary$publishable,
     meta$summary$model_revision==REFERENCE_SHA,
     all(csv$epiweek_start[csv$type=="forecast"]=="2026-12-20"))
+  stopifnot(meta$summary$source_release_id=="synthetic_test")
+  # Fail closed before any model execution if an input checksum is wrong.
+  file.copy(f,file.path(tmp,"mpox_combined_weekly.csv"))
+  params <- file.path(tmp,"runtime_params.json")
+  jsonlite::write_json(list(as_of="2026-12-14",input_semantics="raw_weekly_counts",
+    source_release_id="synthetic_test",input_sha256=paste(rep("0",64),collapse="")),
+    params,auto_unbox=TRUE)
+  Sys.setenv(SIMULATOR_INPUT_DIR=tmp,SIMULATOR_OUTPUT_DIR=tmp,
+             SIMULATOR_RUNTIME_PARAMS_FILE=params)
+  failed <- suppressWarnings(system2(file.path(R.home("bin"),"Rscript"),
+    c("--vanilla","main_reference.R"),stdout=TRUE,stderr=TRUE))
+  stopifnot(!is.null(attr(failed,"status")),any(grepl("Snapshot checksum mismatch",failed)))
+  Sys.unsetenv(c("SIMULATOR_INPUT_DIR","SIMULATOR_OUTPUT_DIR","SIMULATOR_RUNTIME_PARAMS_FILE"))
   print(res$forecasts)
   cat("Pinned research model and output contract smoke passed\n")
 }
