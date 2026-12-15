@@ -5,8 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: native-var-recovery-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  native:
+  reference-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -15,84 +18,27 @@ jobs:
         with:
           r-version: '4.5.2'
           use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - name: Validate fixed predictor contract
+        run: Rscript --vanilla tests/reference_regression.R
+      - name: Install exact pinned research package
+        run: Rscript --vanilla install_reference.R
+      - name: Native model regression and output contract
+        run: Rscript --vanilla tests/reference_regression.R --full
+      - name: Reproduce original paper without changing model
+        run: Rscript --vanilla tests/paper_reproduction.R
+  live-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
         with:
-          packages: |
-            any::BigVAR
-            any::bigtime
-            any::dplyr
-            any::tidyr
-            any::reshape2
-            any::patchwork
-            any::jsonlite
-            any::digest
-          cache-version: 1
-      - run: R CMD INSTALL VARLASSOMpox
-      - run: Rscript --no-save --no-restore tests/native_var_recovery.R
-      - name: Exercise ResilientSims runtime contract
-        run: |
-          mkdir -p native-recovery/runtime-input native-recovery/runtime-output
-          cp native-recovery/mpox_combined_weekly.csv native-recovery/runtime-input/
-          python3 - <<'PY'
-          import json,pathlib
-          p=pathlib.Path('native-recovery')
-          d=json.loads((p/'results.json').read_text())['summary']
-          (p/'runtime-input/runtime_params.json').write_text(json.dumps({'mode':'native_shadow','as_of':d['as_of'],'model_jurisdictions':d['jurisdictions'],'portal_jurisdictions':d['jurisdictions'],'roll_window':4,'n_lags':25}))
-          PY
-          SIMULATOR_CODE_DIR="$PWD" SIMULATOR_INPUT_DIR="$PWD/native-recovery/runtime-input" SIMULATOR_OUTPUT_DIR="$PWD/native-recovery/runtime-output" SIMULATOR_RUNTIME_PARAMS_FILE="$PWD/native-recovery/runtime-input/runtime_params.json" Rscript --no-save --no-restore native_main.R
-          cmp native-recovery/native_shadow_forecasts.csv native-recovery/runtime-output/native_shadow_forecasts.csv
-          python3 - <<'PY'
-          import csv,json,pathlib
-          p=pathlib.Path('native-recovery/runtime-output')
-          d=json.loads((p/'results.json').read_text())['summary']
-          assert d['publishable'] is False and d['methods']==[]
-          assert all(r['type']=='observation' for r in csv.DictReader((p/'mpox_forecasts.csv').open()))
-          PY
-      - name: Run repaired existing simulator entrypoint
-        run: |
-          mkdir -p native-recovery/candidate-output
-          SIMULATOR_CODE_DIR="$PWD" SIMULATOR_INPUT_DIR="$PWD/native-recovery/runtime-input" SIMULATOR_OUTPUT_DIR="$PWD/native-recovery/candidate-output" SIMULATOR_RUNTIME_PARAMS_FILE="$PWD/native-recovery/runtime-input/runtime_params.json" Rscript --no-save --no-restore main.R
-          python3 - <<'PY'
-          import csv,json,pathlib,datetime as dt,math
-          p=pathlib.Path('native-recovery/candidate-output')
-          d=json.loads((p/'results.json').read_text())['summary']
-          assert d['publishable'] is False and d['estimand']=='raw weekly reported cases'
-          fs=list(csv.DictReader((p/'forecast_provenance.csv').open()))
-          rows=list(csv.DictReader((p/'mpox_forecasts.csv').open()))
-          obs={(r['jurisdiction'],r['epiweek_start']):float(r['cases']) for r in rows if r['type']=='observation'}
-          assert fs and {'VAR_LASSO','AR_LASSO','NAIVE'}<=set(d['methods'])
-          assert any(r['jurisdiction']=='SanDiego' and r['method']=='VAR_LASSO' for r in fs)
-          for r in fs:
-              o,t=map(dt.date.fromisoformat,(r['forecast_origin'],r['date_week_start']))
-              j=r['jurisdiction']
-              assert (t-o).days==14 and (j,t.isoformat()) not in obs
-              assert math.isfinite(float(r['predicted'])) and float(r['predicted'])>=0
-              if r['method']=='NAIVE':
-                  assert abs(float(r['predicted'])-sum(obs[j,(o-dt.timedelta(weeks=i)).isoformat()] for i in range(d['naive_window']))/d['naive_window'])<1e-8
-              if r['method']=='VAR_LASSO':
-                  assert len(r['predictors'].split(';'))>=2
-                  assert all((k,o.isoformat()) in obs for k in r['predictors'].split(';'))
-          print(json.dumps({'candidate_forecasts':fs,'method_status':d['method_status']}))
-          PY
-      - name: Validate output schema
-        run: |
-          python3 - <<'PY'
-          import csv,json,pathlib,hashlib
-          p=pathlib.Path('native-recovery')
-          d=json.loads((p/'results.json').read_text())['summary']
-          assert d['publishable'] is False and d['input_sha256']==hashlib.sha256((p/'mpox_combined_weekly.csv').read_bytes()).hexdigest()
-          rows=list(csv.DictReader((p/'mpox_forecasts.csv').open()))
-          shadow=list(csv.DictReader((p/'native_shadow_forecasts.csv').open()))
-          assert len(shadow)==8 and len({r['jurisdiction'] for r in shadow})==8
-          assert all(not r['lower_ci'] and not r['upper_ci'] for r in shadow)
-          assert all(r['method']=='VAR_LASSO' and float(r['predicted'])>=0 for r in shadow)
-          assert all(d['eligibility'][r['jurisdiction']]=='experimental_current_or_future' for r in rows if r['type']=='forecast')
-          assert len([r for r in rows if r['type']=='observation'])==len({(r['jurisdiction'],r['epiweek_start']) for r in rows if r['type']=='observation'})
-          print(json.dumps(d,indent=2))
-          PY
+          r-version: '4.5.2'
+      - name: Read-only current predictor inventory and strict forecast gate
+        run: Rscript --vanilla tests/reference_live_preflight.R
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-var-recovery
-          path: native-recovery/
-          if-no-files-found: warn
+          name: reference-live-preflight
+          path: reference-preflight.txt
+          if-no-files-found: error
