@@ -1,0 +1,25 @@
+name: Independent mpox experiments
+on:
+  push:
+    branches: ['staging/mpox-experiments']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 pandas==2.2.3 scikit-learn==1.6.1 statsmodels==0.14.4 openpyxl==3.1.5
+      - run: python -u tests/independent_experiments.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-results
+          path: independent-results.json
