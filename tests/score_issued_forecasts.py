@@ -19,8 +19,9 @@ def score(issued, observations, as_of, versions):
         m=r.get("method")
         if m not in by_method or r.get("jurisdiction")!="SanDiego" or r.get("version")!=versions.get(m): continue
         if r.get("provenance")!="immutable_as_issued" or not r.get("snapshot_sha256") or not r.get("run_id"): continue
+        if m not in versions: continue
         t,o,i=map(day,[r["target"],r["origin"],r["issued"]])
-        if t not in truth or t-o!=dt.timedelta(days=14) or not o<i<t:continue
+        if t not in truth or t-o!=dt.timedelta(days=14) or not o<=i<t:continue
         p=r["predicted"]
         if not isinstance(p,(float,int)) or not math.isfinite(p) or p<0:continue
         old=by_method[m].get(t)
@@ -33,10 +34,11 @@ def score(issued, observations, as_of, versions):
     for m in METHODS:
         paired=sorted(by_method[m])
         e=[by_method[m][t][1]-truth[t] for t in paired]
+        ce=[by_method[m][t][1]-truth[t] for t in sorted(common)]
         metrics.append(dict(method=m,n=len(e),mae=sum(map(abs,e))/len(e) if e else None,
                             rmse=math.sqrt(sum(x*x for x in e)/len(e)) if e else None,
                             bias=sum(e)/len(e) if e else None,
-                            comparable_n=len(common),
+                            comparable_n=len(common),comparable_mae=sum(map(abs,ce))/len(ce) if ce else None,
                             paired=[dict(target=str(t),observed=truth[t],predicted=by_method[m][t][1],issued=str(by_method[m][t][0])) for t in paired]))
     return dict(window=[str(t) for t in weeks],observed_weeks=len(truth),common_weeks=[str(t) for t in sorted(common)],metrics=metrics,
                 status="verified" if len(common)==4 else "incomplete_as_issued_archive")
