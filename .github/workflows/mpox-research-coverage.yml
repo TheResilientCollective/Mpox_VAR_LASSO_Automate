@@ -1,0 +1,27 @@
+name: Research surveillance coverage audit
+on:
+  push:
+    branches: [research/mpox-vintage-benchmark]
+    paths: ['research/audit_snapshot.py', '.github/workflows/mpox-research-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-la-evidence
+          run-id: 49842613558
+          github-token: ${{ github.token }}
+          path: evidence
+      - run: |
+          sha=$(python -c 'import json; print(json.load(open("evidence/evidence.json"))["corrected_aggregate_sha256"])')
+          python research/audit_snapshot.py evidence/corrected_aggregate.csv --as-of 2026-12-16 --sha256 "$sha" --output research-results/coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surveillance-coverage
+          path: research-results/
