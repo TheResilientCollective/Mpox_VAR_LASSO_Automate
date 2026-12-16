@@ -32,11 +32,18 @@ if __name__=="__main__":
     (out/"notification_rows.json").write_bytes(raw)
     p=profile(rows)
     keys=defaultdict(list)
-    for r in rows:keys[(r.get("year"),r.get("week"),r.get("location1"))].append(r)
+    for r in rows:
+        # CDC aggregate rows have location2, not location1. Keep level explicit.
+        level="reporting_area" if r.get("location1") else "aggregate"
+        name=r.get("location1") or r.get("location2") or r.get("states")
+        keys[(r.get("year"),r.get("week"),level,name)].append(r)
     duplicates=[{"key":k,"rows":v,"identical_payload":len({json.dumps({a:b for a,b in r.items() if a!=":id"},sort_keys=True) for r in v})==1} for k,v in keys.items() if len(v)>1]
     (out/"duplicate_keys.json").write_text(json.dumps(duplicates,indent=2))
     print("Duplicate source groups:",len(duplicates),"rows:",sum(len(d["rows"]) for d in duplicates),"conflicting payload groups:",sum(not d["identical_payload"] for d in duplicates))
-    for d in duplicates[:10]:print("Duplicate example",json.dumps(d))
+    for d in duplicates[:3]:print("Duplicate example",json.dumps(d))
+    # Numeric payload and flag coexist in 2024; do not let a flag alone erase it.
+    for field in ("m1","m3","m4"):
+        print(field,"value/flag combinations",dict(Counter(("numeric" if r.get(field) not in (None,"") else "missing")+"|"+r.get(field+"_flag","<absent>") for r in rows)))
     manifest={"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"source":BASE,"sha256":hashlib.sha256(raw).hexdigest(),"rows":len(rows),"classification":"as-published weekly notification tables retrieved today; not event-date revision triangles","groups":p,"duplicate_groups":len(duplicates),"harmonization_ready":not duplicates}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("Rows:",len(rows),"SHA256:",manifest["sha256"])
