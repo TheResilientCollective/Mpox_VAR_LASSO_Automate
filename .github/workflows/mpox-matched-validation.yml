@@ -1,0 +1,58 @@
+name: Mpox direct LA and matched local forecast validation
+on:
+  push:
+    branches: [audit/mpox-operational-reconciliation]
+    paths: ['tests/audit_la_direct.py','tests/matched_local_replay.R','.github/workflows/mpox-matched-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  direct-la:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: operational-reconciliation
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: prior-audit
+      - run: pip install requests==2.32.4
+      - run: python -u tests/audit_la_direct.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: la-direct-evidence
+          path: la-direct-evidence/
+          if-no-files-found: warn
+  local-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: refreshed-locked-inputs
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: locked-operational-data
+      - uses: actions/download-artifact@v4
+        with:
+          name: refreshed-reference-diagnostics
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: prior-results
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - run: Rscript --vanilla install_reference.R
+      - run: Rscript --vanilla tests/matched_local_replay.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-matched-evidence
+          path: local-matched-evidence/
+          if-no-files-found: warn
