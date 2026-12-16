@@ -110,7 +110,7 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
       forecast_origin_date = as.character(forecast_data$last_data_date),
       forecast_date = as.character(forecast_data$forecast_date),
       jurisdictions = as.list(portal_jurisdictions),
-      methods = c("VAR_LASSO", "AR_LASSO", "NAIVE")
+      methods = as.list(forecast_data$methods %||% c("VAR_LASSO", "AR_LASSO", "NAIVE"))
     ),
     plots = list(),
     output_manifest = list("mpox_forecasts.csv"),
