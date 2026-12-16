@@ -4,6 +4,7 @@ REFERENCE_SHA <- "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3"
 PREDICTORS <- c("NewYorkCity", "LA", "Georgia", "Illinois", "NewJersey",
                 "SanDiego", "Philadelphia", "Colorado", "Massachusetts",
                 "Ohio", "NewYork")
+REDUCED_PREDICTORS <- setdiff(PREDICTORS, "Philadelphia")
 METHODS <- c("VAR_LASSO", "AR_LASSO", "NB_AR_LASSO", "ARIMA", "NAIVE")
 
 parse_date <- function(x, label) {
@@ -14,7 +15,8 @@ parse_date <- function(x, label) {
 }
 
 prepare_reference <- function(data, as_of, start_date="2023-01-08",
-                              min_weeks=52L, max_origin_age_days=20L) {
+                              min_weeks=52L, max_origin_age_days=20L, cohort=PREDICTORS) {
+  if (!identical(cohort,PREDICTORS) && !identical(cohort,REDUCED_PREDICTORS)) stop("Unsupported predictor cohort")
   required <- c("Jurisdiction", "date_week_start", "Cases")
   if (!all(required %in% names(data))) stop("Missing required input columns")
   as_of <- parse_date(as_of, "as_of")
@@ -24,8 +26,8 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   if (start > as_of) stop("Start is after as_of")
   data$Jurisdiction <- as.character(data$Jurisdiction)
   data$Jurisdiction[data$Jurisdiction %in% c("LosAngelesCounty","Los Angeles County")] <- "LA"
-  data <- data[data$Jurisdiction %in% PREDICTORS, required, drop=FALSE]
-  absent <- setdiff(PREDICTORS, unique(data$Jurisdiction))
+  data <- data[data$Jurisdiction %in% cohort, required, drop=FALSE]
+  absent <- setdiff(cohort, unique(data$Jurisdiction))
   if (length(absent)) stop("Missing required predictor(s): ", paste(absent, collapse=", "))
   data$date_week_start <- parse_date(data$date_week_start, "date_week_start")
   if (any(as.POSIXlt(data$date_week_start)$wday != 0L)) stop("Input dates must be Sundays")
@@ -41,7 +43,7 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   # Use the last *completed* epiweek; an in-progress week is not a completed count.
   issue_week <- as_of - as.POSIXlt(as_of)$wday
   eligible <- data[data$date_week_start < issue_week & !is.na(data$Cases), , drop=FALSE]
-  last_by_jur <- vapply(PREDICTORS, function(j) {
+  last_by_jur <- vapply(cohort, function(j) {
     v <- eligible$date_week_start[eligible$Jurisdiction == j]
     if (!length(v)) stop("No completed observations for ", j)
     as.numeric(max(v))
@@ -52,13 +54,13 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   if (origin < start || as.integer(as_of-origin) > max_origin_age_days)
     stop("Common origin stale or before training start: ", origin)
   # A target before issue week is a historical forecast; if already observed it is a nowcast.
-  if (target < issue_week || target <= sd_last)
+  if (target <= issue_week || target <= sd_last)
     stop("No prospective two-week target: origin=", origin, "; target=", target,
          "; latest SD observation=", sd_last)
   dates <- seq(start, origin, by="7 days")
   if (length(dates) < min_weeks) stop("Insufficient training weeks")
   train <- data.frame(Week_Number=seq_along(dates), date_week_start=dates)
-  for (j in PREDICTORS) {
+  for (j in cohort) {
     d <- data[data$Jurisdiction==j, , drop=FALSE]
     train[[j]] <- d$Cases[match(dates, d$date_week_start)]
     if (anyNA(train[[j]])) stop("Missing required training week(s) for ", j,
@@ -70,10 +72,10 @@ prepare_reference <- function(data, as_of, start_date="2023-01-08",
   # Both future rows are NA; they are never used as training inputs for the single fit.
   future <- data.frame(Week_Number=nrow(train)+1:2,
                        date_week_start=origin+c(7L,14L))
-  for (j in PREDICTORS) future[[j]] <- NA_real_
+  for (j in cohort) future[[j]] <- NA_real_
   list(train=train, future=future, origin=origin, target=target, as_of=as_of,
-       last_by_jur=as.list(setNames(format(as.Date(last_by_jur, origin="1970-01-01")), PREDICTORS)),
-       data=data)
+       last_by_jur=as.list(setNames(format(as.Date(last_by_jur, origin="1970-01-01")), cohort)),
+       data=data, cohort=cohort)
 }
 
 load_reference <- function() {
@@ -90,10 +92,12 @@ load_reference <- function() {
 run_reference <- function(prepared) {
   train <- prepared$train
   future <- prepared$future
-  expected <- c("Week_Number","date_week_start",PREDICTORS)
+  cohort <- if (is.null(prepared$cohort)) PREDICTORS else prepared$cohort
+  if (!identical(cohort,PREDICTORS) && !identical(cohort,REDUCED_PREDICTORS)) stop("Unsupported predictor cohort")
+  expected <- c("Week_Number","date_week_start",cohort)
   if (!identical(names(train),expected) || !identical(names(future),expected))
     stop("Scientific predictor contract mismatch; no model executed")
-  if (anyNA(train) || nrow(future)!=2L || any(!is.na(future[,PREDICTORS])) ||
+  if (anyNA(train) || nrow(future)!=2L || any(!is.na(future[,cohort])) ||
       !identical(as.Date(future$date_week_start), prepared$origin+c(7L,14L)))
     stop("Invalid prospective training/future contract")
   load_reference()
@@ -157,7 +161,8 @@ write_reference <- function(prepared, result, input_file, output_dir, source_rel
     forecast_date=as.character(prepared$target), horizon_weeks=2L,
     training_start=as.character(min(prepared$train$date_week_start)),
     training_weeks=nrow(prepared$train), jurisdictions=list("SanDiego"),
-    predictors=as.list(PREDICTORS), latest_completed_by_jurisdiction=prepared$last_by_jur,
+    predictors=as.list(if(is.null(prepared$cohort)) PREDICTORS else prepared$cohort), latest_completed_by_jurisdiction=prepared$last_by_jur,
+    forecast_csv_sha256=digest::digest(file=file.path(output_dir,"mpox_forecasts.csv"),algo="sha256"),
     methods=as.list(METHODS), lambda=0.1, var_lags=25L, ar_lags=8L,
     uncertainty="not calibrated; intentionally absent",
     r_version=R.version.string,
