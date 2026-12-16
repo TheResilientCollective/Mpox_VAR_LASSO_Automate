@@ -6,7 +6,10 @@ pkgs <- c("remotes","jsonlite","digest","dplyr","tidyr","tibble","forecast",
 missing <- setdiff(pkgs, rownames(installed.packages()))
 if (length(missing)) install.packages(missing)
 stopifnot(all(pkgs %in% rownames(installed.packages())))
-source("forecast_utils.R")
+args <- commandArgs(trailingOnly=FALSE)
+script <- sub("^--file=","",grep("^--file=",args,value=TRUE))
+code_dir <- if(length(script)==1L) dirname(normalizePath(script)) else getwd()
+source(file.path(code_dir,"forecast_utils.R"))
 dest <- tempfile("mpox-reference-")
 dir.create(dest)
 run_git <- function(args) {
