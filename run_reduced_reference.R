@@ -4,7 +4,9 @@ source("reference_pipeline.R")
 args<-commandArgs(trailingOnly=TRUE)
 if(length(args)!=3L)stop("Usage: Rscript run_reduced_reference.R candidate.csv as_of output_dir")
 input<-args[1];asof<-args[2];out<-args[3]
+if(dir.exists(out) && length(list.files(out,all.files=TRUE,no..=TRUE))) stop("Output directory must be empty; never reuse previous forecast artifacts")
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
+input_hash<-digest::digest(file=input,algo="sha256")
 d<-read.csv(input,stringsAsFactors=FALSE)
 stopifnot(setequal(unique(d$Jurisdiction),REDUCED_PREDICTORS))
 if(!"source_status" %in% names(d))stop("Source reconciliation status required")
@@ -26,7 +28,8 @@ if(nrow(bad)){
     cat("WITHHELD: ",conditionMessage(prepared),"\n",sep="")
   }else{
     result<-run_reference(prepared)
-    write_reference(prepared,result,input,out,source_release_id=digest::digest(file=input,algo="sha256"))
+    if(!identical(input_hash,digest::digest(file=input,algo="sha256")))stop("Input changed during simulation")
+    write_reference(prepared,result,input,out,source_release_id=input_hash)
     cat("Reduced native reference executed; output remains staging_unvalidated.\n")
   }
 }
