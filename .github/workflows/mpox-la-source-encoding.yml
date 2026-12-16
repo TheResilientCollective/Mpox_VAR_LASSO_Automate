@@ -81,6 +81,56 @@ jobs:
           (out/"evidence.json").write_text(json.dumps(dict(archive_run=49722014279,aggregate_run=49720729565,rows=len(decoded),repeat_rows=len(repeat_counts),corrections=differences,latest=str(max(decoded)),corrected_aggregate_sha256=hashlib.sha256((out/"corrected_aggregate.csv").read_bytes()).hexdigest()),indent=2))
           print("PASS: 30 repeated counts decoded, 22 erroneous stored zeros repaired, no source nulls; latest LA week unchanged.")
           PY
+      - run: |
+          python - <<'PY'
+          import json,urllib.request,datetime as dt,csv,io,pathlib,hashlib,collections
+          from zoneinfo import ZoneInfo
+          # Same published county query used in production; no alternate source or credentials.
+          payload = {"version":"1.0.0","queries":[{"Query":{"Commands":[{"SemanticQueryDataShapeCommand":{"Query":{"Version":2,"From":[{"Name":"_","Entity":"_measures","Type":0},{"Name":"r","Entity":"RollingAvgs","Type":0},{"Name":"d","Entity":"Dates","Type":0},{"Name":"_1","Entity":"_titles","Type":0},{"Name":"p","Entity":"Param - MWD","Type":0}],"Select":[{"Measure":{"Expression":{"SourceRef":{"Source":"_"}},"Property":"n"},"Name":"_measures.n","NativeReferenceName":"Case Count"},{"Measure":{"Expression":{"SourceRef":{"Source":"_"}},"Property":"epi_curve_note"},"Name":"_measures.epi_curve_note","NativeReferenceName":"Note"},{"Measure":{"Expression":{"SourceRef":{"Source":"r"}},"Property":"rollingavg_table"},"Name":"RollingAvgs.rollingavg_table","NativeReferenceName":"7-Day Average"},{"Column":{"Expression":{"SourceRef":{"Source":"d"}},"Property":"week_start_dt"},"Name":"Dates.week_start_dt","NativeReferenceName":"Episode Week"},{"Measure":{"Expression":{"SourceRef":{"Source":"_"}},"Property":"epi_curve_text_color"},"Name":"_measures.epi_curve_text_color"},{"Measure":{"Expression":{"SourceRef":{"Source":"_"}},"Property":"epi_curve_text_avg_color"},"Name":"_measures.epi_curve_text_avg_color"},{"Measure":{"Expression":{"SourceRef":{"Source":"_1"}},"Property":"epi_curve_title"},"Name":"_titles.epi_curve_title"}],"Where":[{"Condition":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"p"}},"Property":"Fields"}}],"Values":[[{"Literal":{"Value":"'''Dates''[week_start_dt]'"}}]]}}}]},"Binding":{"Primary":{"Groupings":[{"Projections":[0,1,2,3,4,5],"Subtotal":1}]},"Projections":[6],"DataReduction":{"DataVolume":3,"Primary":{"Window":{"Count":500}}},"SuppressedJoinPredicates":[4,5],"Version":1},"ExecutionMetricsKind":1}}]},"CacheKey":"{\"Commands\":[{\"SemanticQueryDataShapeCommand\":{\"Query\":{\"Version\":2,\"From\":[{\"Name\":\"_\",\"Entity\":\"_measures\",\"Type\":0},{\"Name\":\"r\",\"Entity\":\"RollingAvgs\",\"Type\":0},{\"Name\":\"d\",\"Entity\":\"Dates\",\"Type\":0},{\"Name\":\"_1\",\"Entity\":\"_titles\",\"Type\":0},{\"Name\":\"p\",\"Entity\":\"Param - MWD\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"_\"}},\"Property\":\"n\"},\"Name\":\"_measures.n\",\"NativeReferenceName\":\"Case Count\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"_\"}},\"Property\":\"epi_curve_note\"},\"Name\":\"_measures.epi_curve_note\",\"NativeReferenceName\":\"Note\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"r\"}},\"Property\":\"rollingavg_table\"},\"Name\":\"RollingAvgs.rollingavg_table\",\"NativeReferenceName\":\"7-Day Average\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"week_start_dt\"},\"Name\":\"Dates.week_start_dt\",\"NativeReferenceName\":\"Episode Week\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"_\"}},\"Property\":\"epi_curve_text_color\"},\"Name\":\"_measures.epi_curve_text_color\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"_\"}},\"Property\":\"epi_curve_text_avg_color\"},\"Name\":\"_measures.epi_curve_text_avg_color\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"_1\"}},\"Property\":\"epi_curve_title\"},\"Name\":\"_titles.epi_curve_title\"}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"Fields\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'''Dates''[week_start_dt]'\"}}]]}}}]},\"Binding\":{\"Primary\":{\"Groupings\":[{\"Projections\":[0,1,2,3,4,5],\"Subtotal\":1}]},\"Projections\":[6],\"DataReduction\":{\"DataVolume\":3,\"Primary\":{\"Window\":{\"Count\":500}}},\"SuppressedJoinPredicates\":[4,5],\"Version\":1},\"ExecutionMetricsKind\":1}}]}","QueryId":"","ApplicationContext":{"DatasetId":"ef8eaa57-8505-48f9-98db-97efa77f32b3","Sources":[{"ReportId":"b2460244-f012-444e-9c95-81d48968da32","VisualId":"11bd57ce0058a8dc517c"}]}}],"cancelQueries":[],"modelId":797078}
+          url="https://wabi-us-gov-iowa-api.analysis.usgovcloudapi.net/public/reports/querydata?synchronous=true"
+          req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json, text/plain","x-powerbi-resourcekey":"4b92a22d-c5c1-4980-aa08-3f219122e6aa"},method="POST")
+          with urllib.request.urlopen(req,timeout=60) as response: raw=response.read()
+          rows=json.loads(raw)["results"][0]["result"]["data"]["dsr"]["DS"][0]["PH"][1]["DM1"]
+          schema=None; prev=None; la={}
+          for r in rows:
+              if "S" in r:
+                  schema=[x["N"] for x in r["S"]];prev=None
+                  assert schema[:2]==["G0","M0"]
+              mask=r.get("R",0);null=r.get("Ø",0)
+              assert schema and not mask&null and not (mask|null)>>len(schema)
+              vals=iter(r["C"])
+              cells=[prev[i] if mask&(1<<i) else None if null&(1<<i) else next(vals) for i in range(len(schema))]
+              assert next(vals,None) is None
+              date=dt.datetime.fromtimestamp(cells[0]/1000,dt.timezone.utc).date()
+              assert date.weekday()==6 and date not in la
+              v=cells[1]
+              assert v is None or (isinstance(v,(int,float)) and v>=0 and int(v)==v)
+              la[date]=v;prev=cells
+          agg_url="https://oss.resilientservice.mooo.com/resilentpublic/latest/pathogens/mpox/aggregated/mpox_aggregated.csv"
+          with urllib.request.urlopen(agg_url,timeout=60) as response: agg=response.read();modified=response.headers.get("Last-Modified")
+          areas=["SanDiego","LosAngelesCounty","Washington","Texas","Illinois","Florida","Georgia","NewYorkCity"]
+          issue_date=dt.datetime.now(ZoneInfo("America/Los_Angeles")).date()
+          issue_week=issue_date-dt.timedelta(days=(issue_date.weekday()+1)%7)
+          records={}
+          for r in csv.DictReader(io.StringIO(agg.decode("utf-8-sig"))):
+              j=r["Jurisdiction"]
+              if j in ("LA","Los Angeles County","LosAngelesCounty") or j not in areas:continue
+              d=dt.date.fromisoformat(r["date_week_start"][:10]);v=r["Cases"]
+              assert d.weekday()==6 and (j,d) not in records
+              records[j,d]=None if v in ("","NA","NaN") else float(v)
+          records.update({("LosAngelesCounty",d):v for d,v in la.items()})
+          out=pathlib.Path("corrected-la-evidence")
+          (out/"live_la_raw.json").write_bytes(raw)
+          (out/"live_aggregate_raw.csv").write_bytes(agg)
+          with (out/"live_eight_region_input.csv").open("w") as f:
+              w=csv.writer(f);w.writerow(["Jurisdiction","date_week_start","Cases"])
+              w.writerows((j,str(d),v) for (j,d),v in sorted(records.items()))
+          latest={j:max(d for (k,d),v in records.items() if j==k and v is not None and d<issue_week) for j in areas}
+          origin=min(latest.values());target=origin+dt.timedelta(days=14)
+          meta=dict(as_of=str(issue_date),issue_week=str(issue_week),latest={j:str(d) for j,d in latest.items()},common_origin=str(origin),target=str(target),target_relation="future_week" if target>issue_week else "current_week" if target==issue_week else "past",la_source_rows=len(la),la_source_nulls=sum(v is None for v in la.values()),la_source_sha256=hashlib.sha256(raw).hexdigest(),aggregate_source_sha256=hashlib.sha256(agg).hexdigest(),aggregate_last_modified=modified,input_sha256=hashlib.sha256((out/"live_eight_region_input.csv").read_bytes()).hexdigest(),input_semantics="existing adjusted operational aggregate plus decoded LA county observations",config="eight visible portal jurisdictions; not verified deployed config 49",publishable=False)
+          (out/"live_status.json").write_text(json.dumps(meta,indent=2))
+          print("LIVE SOURCE",json.dumps(meta))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: corrected-la-evidence
