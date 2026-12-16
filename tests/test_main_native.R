@@ -51,7 +51,7 @@ indir<-tempfile("main-input-");outdir<-tempfile("main-output-")
 dir.create(indir);dir.create(outdir)
 file.copy(cpath,file.path(indir,"mpox_combined_weekly.csv"))
 jsonlite::write_json(list(as_of="2026-12-15",model_jurisdictions=c(m$cohort,"Philadelphia"),
-  portal_jurisdictions=m$cohort),file.path(indir,"runtime_params.json"),auto_unbox=TRUE)
+  portal_jurisdictions=m$cohort,allow_ar_fallback=FALSE),file.path(indir,"runtime_params.json"),auto_unbox=TRUE)
 rc<-system2("Rscript",c("--vanilla","main.R"),env=c(
   paste0("SIMULATOR_INPUT_DIR=",indir),paste0("SIMULATOR_OUTPUT_DIR=",outdir),
   paste0("SIMULATOR_RUNTIME_PARAMS_FILE=",file.path(indir,"runtime_params.json"))))
@@ -92,3 +92,31 @@ v$classification<-"historical_replay_corrected_operational_aggregate"
 v$publishable<-FALSE
 write.csv(v,"clean-main-evidence/corrected_eight_region_diagnostic.csv",row.names=FALSE)
 cat("PASS: actual eight-region corrected aggregate runs natively; latest common target remains past.\n")
+
+# Real current snapshot with explicit independent fallback. Do not change the
+# jointly trained VAR, fill missing weeks or publish a retrospective estimate.
+f<-prepare_forecast_data(actual,1L,"2026-12-16",areas,areas)
+v<-run_operational_forecasts(f)
+stopifnot(all(v$method=="AR_LASSO"),!"LosAngelesCounty"%in%v$jurisdiction,
+  setequal(v$jurisdiction,setdiff(areas,"LosAngelesCounty")),
+  v$date_week_start[v$jurisdiction=="SanDiego"]==as.Date("2026-12-20"),
+  all(v$date_week_start[v$jurisdiction!="SanDiego"]==as.Date("2026-12-13")))
+print(v)
+write.csv(v,"clean-main-evidence/independent_current_candidate.csv",row.names=FALSE)
+indir<-tempfile("current-input-");outdir<-file.path("clean-main-evidence","current-candidate")
+dir.create(indir);dir.create(outdir)
+write.csv(actual,file.path(indir,"mpox_combined_weekly.csv"),row.names=FALSE)
+jsonlite::write_json(list(as_of="2026-12-16",model_jurisdictions=areas,portal_jurisdictions=areas,
+  allow_ar_fallback=TRUE),file.path(indir,"runtime_params.json"),auto_unbox=TRUE)
+rc<-system2("Rscript",c("--vanilla","main.R"),env=c(
+  paste0("SIMULATOR_INPUT_DIR=",indir),paste0("SIMULATOR_OUTPUT_DIR=",outdir),
+  paste0("SIMULATOR_RUNTIME_PARAMS_FILE=",file.path(indir,"runtime_params.json"))))
+stopifnot(rc==0L)
+s<-jsonlite::read_json(file.path(outdir,"results.json"),simplifyVector=TRUE)$summary
+stopifnot(s$status=="staging_unvalidated",!s$publishable,
+  setequal(s$forecast_jurisdictions,setdiff(areas,"LosAngelesCounty")),
+  nrow(s$primary_forecasts)==7L,
+  all(s$primary_forecasts$method=="AR_LASSO"),
+  sum(s$primary_forecasts$classification=="future_week")==1L,
+  sum(s$primary_forecasts$classification=="current_week")==6L)
+cat("PASS: actual independent native AR forecasts, per-location dates, and explicit current-week classification through main.R.\n")
