@@ -2,6 +2,7 @@ name: Mpox operational reconciliation and unchanged reference replay
 on:
   push:
     branches: [audit/mpox-operational-reconciliation]
+    paths: ['tests/audit_operational_reconciliation.py','tests/lock_operational_data.py','tests/locked_operational_replay.R','reference_pipeline.R','install_reference.R','.github/workflows/mpox-operational-reconciliation.yml']
   workflow_dispatch:
 permissions:
   contents: read
