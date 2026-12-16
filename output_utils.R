@@ -96,7 +96,7 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
 
   results <- list(
     summary = list(
-      status=if(nzchar(forecast_data$reason)||!length(forecast_data$eligible_jurisdictions)) "withheld" else "staging_unvalidated",
+      status=if(!length(forecast_data$forecast_jurisdictions %||% forecast_data$eligible_jurisdictions)) "withheld" else "staging_unvalidated",
       publishable=FALSE, reason=forecast_data$reason,
       model_revision=REFERENCE_SHA, input_sha256=forecast_data$input_sha256,
       input_semantics=forecast_data$input_semantics,source_release_id=forecast_data$source_release_id,
@@ -104,7 +104,8 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
       as_of=as.character(forecast_data$as_of), horizon_weeks=2L,
       target_relation_to_issue=forecast_data$target_relation,
       predictors=as.list(forecast_data$jurisdictions),
-      forecast_jurisdictions=as.list(if(nzchar(forecast_data$reason)) character() else forecast_data$eligible_jurisdictions),
+      forecast_jurisdictions=as.list(forecast_data$forecast_jurisdictions %||% if(nzchar(forecast_data$reason)) character() else forecast_data$eligible_jurisdictions),
+      primary_forecasts=forecast_data$primary_forecasts %||% NULL,
       latest_completed_by_jurisdiction=as.list(setNames(format(as.Date(forecast_data$latest,origin="1970-01-01")),names(forecast_data$latest))),
       uncertainty="No calibrated intervals supplied by revised native model",
       forecast_origin_date = as.character(forecast_data$last_data_date),
