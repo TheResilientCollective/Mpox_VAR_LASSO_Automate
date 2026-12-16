@@ -34,6 +34,7 @@ prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisd
   target<-origin+14L
   # Only the shared contiguous history, never zero-fill unknown counts.
   first<-max(vapply(model_jurisdictions,function(j)as.numeric(min(d$date_week_start[d$Jurisdiction==j])),numeric(1)))
+  if(first>as.numeric(origin))stop("No overlapping training history")
   dates<-seq(as.Date(first,origin="1970-01-01"),origin,by="week")
   train<-data.frame(Week_Number=seq_along(dates),date_week_start=dates)
   for(j in model_jurisdictions) {
