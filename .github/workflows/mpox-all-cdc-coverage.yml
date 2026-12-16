@@ -1,0 +1,29 @@
+name: Mpox full reporting-area coverage audit
+on:
+  push:
+    branches: [audit/mpox-operational-reconciliation]
+    paths: ['tests/audit_all_cdc_coverage.py','.github/workflows/mpox-all-cdc-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: operational-reconciliation
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: prior-audit
+      - run: pip install openpyxl==3.1.5
+      - run: python -u tests/audit_all_cdc_coverage.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-audit
+          path: coverage-audit/
+          if-no-files-found: error
