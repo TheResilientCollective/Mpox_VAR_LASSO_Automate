@@ -2,7 +2,7 @@ name: Research surveillance coverage audit
 on:
   push:
     branches: [research/mpox-vintage-benchmark]
-    paths: ['research/audit_snapshot.py', 'research/audit_cdc_notifications.py', '.github/workflows/mpox-research-coverage.yml']
+    paths: ['research/audit_snapshot.py', 'research/audit_cdc_notifications.py', 'research/canonicalize_cnmi.py', '.github/workflows/mpox-research-coverage.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +22,9 @@ jobs:
           sha=$(python -c 'import json; print(json.load(open("evidence/evidence.json"))["corrected_aggregate_sha256"])')
           python research/audit_snapshot.py evidence/corrected_aggregate.csv --as-of 2026-12-16 --sha256 "$sha" --output research-results/coverage.json
       - run: python research/audit_cdc_notifications.py
+      - run: python research/canonicalize_cnmi.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: surveillance-coverage
           path: research-results/
