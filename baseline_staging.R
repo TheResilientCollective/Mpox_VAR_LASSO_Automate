@@ -49,5 +49,5 @@ summary<-list(status=status,publishable=FALSE,model_revision=REFERENCE_SHA,model
   historical_philadelphia_ablation=list(weighted_rmse_full=1.7979,weighted_rmse_reduced=1.8248,relative_increase_percent=1.50),
   uncertainty="not calibrated",note="Staging diagnostic only. Current data coverage and reporting differ from manuscript; no prospective error guarantee.")
 jsonlite::write_json(list(summary=summary,plots=list(),history=list(),output_manifest=list("mpox_forecasts.csv","results.json")),
-  file.path(output_dir,"results.json"),auto_unbox=TRUE,pretty=TRUE)
-cat("Staging baseline: ",jsonlite::toJSON(summary,auto_unbox=TRUE),"\n")
+  file.path(output_dir,"results.json"),auto_unbox=TRUE,pretty=TRUE,digits=NA)
+cat("Staging baseline: ",jsonlite::toJSON(summary,auto_unbox=TRUE,digits=NA),"\n")
