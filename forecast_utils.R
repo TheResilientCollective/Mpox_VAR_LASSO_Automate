@@ -2,94 +2,57 @@
 #'
 #' Functions to prepare data and run forecast models.
 
-#' Prepare data for forecasting
-#'
-#' Smooths the input data, converts to wide format, fills missing weeks with
-#' zeros, and creates placeholder future data for the forecast functions.
-#'
-#' @param data_long Long-format data with Jurisdiction, date_week_start, Cases
-#' @param roll_window Rolling mean window for smoothing
-#' @param missing_threshold Warn if jurisdiction has more than this fraction missing (default: 0.1)
-#'
-#' @return List containing:
-#'   \itemize{
-#'     \item \code{train_data_ts} - Wide-format smoothed training data (NAs filled with 0)
-#'     \item \code{future_data_ts} - Placeholder rows for forecast functions
-#'     \item \code{future_real_ts} - Placeholder rows (NAs for actuals we don't have)
-#'     \item \code{last_data_date} - Last date in training data
-#'     \item \code{forecast_date} - Target forecast date (2 weeks ahead)
-#'   }
-prepare_forecast_data <- function(data_long, roll_window, missing_threshold = 0.1) {
-  df_smooth <- GET_SMOOTH_DATA(data_long, roll_window)
-  data_ts_smooth <- GET_TS_DATA(df_smooth)
-
-  jurisdiction_cols <- setdiff(names(data_ts_smooth), c("Week_Number", "date_week_start"))
-  total_weeks <- nrow(data_ts_smooth)
-
-  # Check for and report missing data, then fill with zeros
-  missing_counts <- sapply(jurisdiction_cols, function(jur) {
-    sum(is.na(data_ts_smooth[[jur]]))
-  })
-
-  if (any(missing_counts > 0)) {
-    total_missing <- sum(missing_counts)
-    message(sprintf("Filling %d missing week-jurisdiction values with 0", total_missing))
-
-    # Warn about jurisdictions with significant missing data
-    significant_missing <- missing_counts[missing_counts > total_weeks * missing_threshold]
-    if (length(significant_missing) > 0) {
-      warning("Jurisdictions with >", round(missing_threshold * 100), "% missing weeks:")
-      for (jur in names(significant_missing)) {
-        pct <- round(significant_missing[jur] / total_weeks * 100, 1)
-        warning(sprintf("  %s: %d/%d weeks missing (%.1f%%)",
-                        jur, significant_missing[jur], total_weeks, pct))
-      }
-    }
-
-    # Fill NAs with 0
-    for (jur in jurisdiction_cols) {
-      data_ts_smooth[[jur]][is.na(data_ts_smooth[[jur]])] <- 0
-    }
-  }
-
-  last_date <- max(as.Date(data_ts_smooth$date_week_start))
-  last_week <- max(data_ts_smooth$Week_Number)
-
-  # The core functions produce 2-week-ahead forecasts (t+2).
-  # We need 2 rows in future_data_ts: the functions use n_forecasts = nrow - 1,
-  # and output the prediction for row 2 (the t+2 date).
-  forecast_date <- last_date + 14  # 2 weeks ahead
-  future_weeks <- c(last_week + 1, last_week + 2)
-  future_dates <- c(last_date + 7, last_date + 14)
-
-  # Future placeholder for training extension (zeros, since we use smoothed data)
-  future_data <- data.frame(
-    Week_Number = future_weeks,
-    date_week_start = future_dates
-  )
-  for (jur in jurisdiction_cols) {
-    future_data[[jur]] <- 0
-  }
-
-  # Future placeholder for actuals (NAs, since we don't have real values)
-  future_real <- data.frame(
-    Week_Number = future_weeks,
-    date_week_start = future_dates
-  )
-  for (jur in jurisdiction_cols) {
-    future_real[[jur]] <- NA_real_
-  }
-
-  list(
-    train_data_ts = data_ts_smooth,
-    future_data_ts = future_data,
-    future_real_ts = future_real,
-    last_data_date = last_date,
-    forecast_date = forecast_date,  # Single date, 2 weeks ahead
-    jurisdictions = jurisdiction_cols
-  )
+#' Align legacy multivariate training to a complete common weekly panel.
+#' A missing observation is never a zero. No smoothing or forecast is allowed
+#' to see records beyond the common origin. Retain the legacy model settings.
+align_legacy_panel <- function(data_long, as_of=Sys.Date()) {
+  required <- c("Jurisdiction", "date_week_start", "Cases")
+  if (!all(required %in% names(data_long))) stop("Missing input columns")
+  d <- data_long
+  d$date_week_start <- as.Date(d$date_week_start)
+  if (anyNA(d$date_week_start) || any(as.POSIXlt(d$date_week_start)$wday != 0L))
+    stop("Invalid epidemiological week")
+  if (anyNA(d$Jurisdiction) || any(!nzchar(as.character(d$Jurisdiction))))
+    stop("Missing jurisdiction")
+  if (anyDuplicated(d[c("Jurisdiction","date_week_start")])) stop("Duplicate jurisdiction-week")
+  if (!is.numeric(d$Cases) || any(!is.na(d$Cases) & (!is.finite(d$Cases) | d$Cases < 0 | d$Cases != floor(d$Cases))))
+    stop("Invalid counts")
+  issue_week <- as.Date(as_of) - as.POSIXlt(as.Date(as_of))$wday
+  jurisdictions <- unique(as.character(d$Jurisdiction))
+  eligible <- d[d$date_week_start < issue_week & !is.na(d$Cases),,drop=FALSE]
+  by_j <- lapply(jurisdictions, function(j) eligible$date_week_start[eligible$Jurisdiction==j])
+  if (any(lengths(by_j)==0L)) stop("Missing completed observations for required jurisdiction")
+  origin <- as.Date(min(vapply(by_j,function(x) as.numeric(max(x)),numeric(1))),origin="1970-01-01")
+  first <- as.Date(max(vapply(by_j,function(x) as.numeric(min(x)),numeric(1))),origin="1970-01-01")
+  if (first > origin) stop("No shared training window")
+  dates <- seq(first, origin, by="7 days")
+  if (length(dates)<52L) stop("Insufficient complete shared training weeks")
+  panel <- eligible[eligible$date_week_start %in% dates,,drop=FALSE]
+  if (nrow(panel)!=length(dates)*length(jurisdictions)) stop("Missing training week; no zero imputation")
+  panel$Week_Number <- match(panel$date_week_start,dates)
+  panel <- panel[order(panel$Jurisdiction,panel$date_week_start),,drop=FALSE]
+  list(data=panel, origin=origin, dates=dates, jurisdictions=jurisdictions)
 }
 
+#' Prepare aligned legacy forecast data without substituting missing inputs.
+prepare_forecast_data <- function(data_long, roll_window, missing_threshold=0.1, as_of=Sys.Date()) {
+  aligned <- align_legacy_panel(data_long, as_of)
+  df_smooth <- GET_SMOOTH_DATA(aligned$data, roll_window)
+  train <- GET_TS_DATA(df_smooth)
+  jurisdiction_cols <- setdiff(names(train),c("Week_Number","date_week_start"))
+  train$date_week_start <- as.Date(train$date_week_start)
+  if (!setequal(jurisdiction_cols,aligned$jurisdictions) || anyNA(train[,jurisdiction_cols,drop=FALSE]) ||
+      any(!is.finite(as.matrix(train[,jurisdiction_cols,drop=FALSE]))) ||
+      any(diff(as.integer(train$date_week_start))!=7L) ||
+      max(train$date_week_start)!=aligned$origin || nrow(train)<52L)
+    stop("Incomplete or misaligned smoothed training data")
+  last_date <- aligned$origin
+  last_week <- max(train$Week_Number)
+  future <- data.frame(Week_Number=last_week+1:2,date_week_start=last_date+c(7L,14L))
+  for (jur in jurisdiction_cols) future[[jur]] <- NA_real_
+  list(train_data_ts=train,future_data_ts=future,future_real_ts=future,
+       last_data_date=last_date,forecast_date=last_date+14L,jurisdictions=jurisdiction_cols)
+}
 
 #' Run all forecast methods
 #'
@@ -186,5 +149,9 @@ run_all_forecasts <- function(forecast_data, roll_window, n_lags) {
   }
 
   results$date_week_start <- as.Date(results$date_week_start)
+  if (anyNA(results$date_week_start) || any(results$date_week_start != forecast_data$forecast_date) ||
+      any(!is.finite(results$predicted) | results$predicted < 0) ||
+      anyDuplicated(results[c("jurisdiction","method","date_week_start")]))
+    stop("Legacy output violates origin/target contract; do not relabel predictions")
   results
 }
