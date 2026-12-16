@@ -56,6 +56,33 @@ jobs:
           differences=[(str(d),v,stored.get(d)) for d,v in decoded.items() if v!=stored.get(d)]
           print("decoded verification",json.dumps(dict(rows=len(decoded),repeated_count_rows=len(repeat_counts),repeated_values=collections.Counter(v for _,v in repeat_counts),null_count=sum(v is None for v in decoded.values()),stored_differences=differences,latest=str(max(decoded)))))
           assert len(decoded)==237 and len(repeat_counts)==30
-          assert all(v==0 for _,v in repeat_counts) and not differences
-          print("PASS: all 30 omitted case counts are repeated explicit zeros; all 237 stored counts agree.")
+          assert sum(v is None for v in decoded.values())==0
+          assert len(differences)==22 and sum(v!=0 for _,v in repeat_counts)==22
+          assert all(old==0 and v>0 for _,v,old in differences)
+          assert set(stored)==set(decoded)
+          out=pathlib.Path("corrected-la-evidence");out.mkdir()
+          with (out/"la_corrected.csv").open("w") as f:
+              w=csv.writer(f);w.writerow(["Jurisdiction","date_week_start","Cases"])
+              w.writerows(("LosAngelesCounty",d,v) for d,v in sorted(decoded.items()))
+          agg=pathlib.Path("prior-audit/aggregate.csv")
+          with agg.open() as f:
+              reader=csv.DictReader(f);fields=reader.fieldnames;records=list(reader)
+          touched=set()
+          for r in records:
+              if r["Jurisdiction"] not in ("LA","LosAngelesCounty","Los Angeles County"):continue
+              d=dt.date.fromisoformat(r["date_week_start"][:10])
+              if d not in decoded:raise ValueError("Unreconciled LA week")
+              assert d not in touched
+              r["Cases"]=decoded[d];touched.add(d)
+          assert touched==set(decoded)
+          with (out/"corrected_aggregate.csv").open("w") as f:
+              w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(records)
+          import hashlib
+          (out/"evidence.json").write_text(json.dumps(dict(archive_run=49722014279,aggregate_run=49720729565,rows=len(decoded),repeat_rows=len(repeat_counts),corrections=differences,latest=str(max(decoded)),corrected_aggregate_sha256=hashlib.sha256((out/"corrected_aggregate.csv").read_bytes()).hexdigest()),indent=2))
+          print("PASS: 30 repeated counts decoded, 22 erroneous stored zeros repaired, no source nulls; latest LA week unchanged.")
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrected-la-evidence
+          path: corrected-la-evidence/
+
