@@ -1,0 +1,34 @@
+name: Mpox existing regional forecast reconciliation
+on:
+  push:
+    branches: [audit/mpox-operational-reconciliation]
+    paths: ['.github/workflows/mpox-existing-regional.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: operational-reconciliation
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: prior-audit
+      - run: |
+          python - <<'PY'
+          import csv, json, collections
+          areas=["SanDiego","LosAngelesCounty","Washington","Texas","Illinois","Florida","Georgia","NewYorkCity"]
+          def norm(j):return "LosAngelesCounty" if j in ("LA","Los Angeles County") else j
+          forecasts=collections.defaultdict(list)
+          with open("prior-audit/legacy_latest.csv") as f:
+              for r in csv.DictReader(f):
+                  if r["type"]=="forecast": forecasts[norm(r["jurisdiction"])].append(r)
+          observations={}
+          with open("prior-audit/aggregate.csv") as f:
+              for r in csv.DictReader(f):
+                  j=norm(r["Jurisdiction"]);d=r["date_week_start"][:10];v=r["Cases"]
+                  if v not in ("","NA") and (j not in observations or d>observations[j][0]): observations[j]=(d,v)
+          for j in areas:print(json.dumps(dict(jurisdiction=j,latest_observation=observations.get(j),legacy_forecasts=forecasts[j])))
+          PY
