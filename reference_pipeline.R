@@ -128,25 +128,42 @@ run_reference <- function(prepared) {
   }))
   if (out$predicted[out$method=="NAIVE"] != tail(tr$SanDiego,1))
     stop("Persistence invariant failed")
+  # Preserve the native joint forecast rows. The research evaluation is SD-only,
+  # but the same fit may emit other cohort members; do not fit new models.
+  if (identical(cohort,REDUCED_PREDICTORS)) {
+    if (anyNA(v$Jurisdiction) || anyDuplicated(v$Jurisdiction) ||
+        !all(v$Jurisdiction %in% cohort) || anyNA(v$date_week_start) ||
+        any(as.Date(v$date_week_start)!=prepared$target) ||
+        any(!is.finite(v$Predicted) | v$Predicted<0) || any(!is.na(v$Actual)))
+      stop("Invalid native regional VAR output")
+    regional <- v[v$Jurisdiction!="SanDiego",,drop=FALSE]
+    if(nrow(regional)) out <- rbind(out,data.frame(date_week_start=as.Date(regional$date_week_start),
+      jurisdiction=as.character(regional$Jurisdiction), method="VAR_LASSO", predicted=regional$Predicted,
+      lower_ci=NA_real_,upper_ci=NA_real_))
+  }
   list(forecasts=out, var_coefficients=var_fit$df_coeffs)
 }
 
 write_reference <- function(prepared, result, input_file, output_dir, source_release_id="synthetic_test") {
   dir.create(output_dir, recursive=TRUE, showWarnings=FALSE)
   d <- prepared$data
-  d <- d[d$Jurisdiction=="SanDiego" & !is.na(d$Cases),]
-  d <- d[order(d$date_week_start),]
-  obs <- data.frame(epiweek_start=d$date_week_start, jurisdiction="SanDiego",
+  f <- result$forecasts
+  d <- d[d$Jurisdiction %in% unique(f$jurisdiction) & !is.na(d$Cases),]
+  d <- d[order(d$Jurisdiction,d$date_week_start),]
+  obs <- data.frame(epiweek_start=d$date_week_start, jurisdiction=as.character(d$Jurisdiction),
     cases=d$Cases, type="observation", method=NA_character_, predicted=NA_real_,
     lower_ci=NA_real_, upper_ci=NA_real_, forecast_origin=NA_character_,
     horizon_weeks=NA_integer_, model_version=NA_character_)
-  f <- result$forecasts
   fc <- data.frame(epiweek_start=f$date_week_start, jurisdiction=f$jurisdiction,
     cases=NA_real_, type="forecast", method=f$method, predicted=f$predicted,
     lower_ci=f$lower_ci, upper_ci=f$upper_ci,
     forecast_origin=as.character(prepared$origin), horizon_weeks=2L,
     model_version=REFERENCE_SHA)
-  if (any(fc$epiweek_start <= max(obs$epiweek_start))) stop("Forecast overlaps observation")
+  for(j in unique(fc$jurisdiction)) {
+    dates <- obs$epiweek_start[obs$jurisdiction==j]
+    if(!length(dates) || any(fc$epiweek_start[fc$jurisdiction==j] <= max(dates)))
+      stop("Forecast overlaps observation for ",j)
+  }
   write.csv(rbind(obs,fc), file.path(output_dir,"mpox_forecasts.csv"), row.names=FALSE, na="")
   # Upstream labels coefficients with the first future week; correct the metadata,
   # not the forecast, for this single prospective origin.
@@ -160,7 +177,7 @@ write_reference <- function(prepared, result, input_file, output_dir, source_rel
     target_relation_to_issue=if (prepared$target > prepared$as_of) "future_week" else "current_week",
     forecast_date=as.character(prepared$target), horizon_weeks=2L,
     training_start=as.character(min(prepared$train$date_week_start)),
-    training_weeks=nrow(prepared$train), jurisdictions=list("SanDiego"),
+    training_weeks=nrow(prepared$train), jurisdictions=as.list(unique(f$jurisdiction)),
     predictors=as.list(if(is.null(prepared$cohort)) PREDICTORS else prepared$cohort), latest_completed_by_jurisdiction=prepared$last_by_jur,
     forecast_csv_sha256=digest::digest(file=file.path(output_dir,"mpox_forecasts.csv"),algo="sha256"),
     methods=as.list(METHODS), lambda=0.1, var_lags=25L, ar_lags=8L,
