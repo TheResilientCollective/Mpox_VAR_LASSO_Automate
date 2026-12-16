@@ -46,4 +46,18 @@ stopifnot(length(cpath)==1L)
 c<-read.csv(cpath,stringsAsFactors=FALSE);c$date_week_start<-as.Date(c$date_week_start)
 f<-prepare_forecast_data(c,1L,"2026-12-15",m$cohort,m$cohort)
 stopifnot(f$missing_count==12L,nzchar(f$reason),f$target_relation=="past")
-cat("PASS: native numeric parity, eight-region configured execution, output compatibility and real missing-data withholding.\n")
+# Exercise the actual main entry point on the reconciled data, not just helpers.
+indir<-tempfile("main-input-");outdir<-tempfile("main-output-")
+dir.create(indir);dir.create(outdir)
+file.copy(cpath,file.path(indir,"mpox_combined_weekly.csv"))
+jsonlite::write_json(list(as_of="2026-12-15",model_jurisdictions=c(m$cohort,"Philadelphia"),
+  portal_jurisdictions=m$cohort),file.path(indir,"runtime_params.json"),auto_unbox=TRUE)
+rc<-system2("Rscript",c("--vanilla","main.R"),env=c(
+  paste0("SIMULATOR_INPUT_DIR=",indir),paste0("SIMULATOR_OUTPUT_DIR=",outdir),
+  paste0("SIMULATOR_RUNTIME_PARAMS_FILE=",file.path(indir,"runtime_params.json"))))
+stopifnot(rc==0L)
+s<-jsonlite::read_json(file.path(outdir,"results.json"),simplifyVector=TRUE)$summary
+stopifnot(s$status=="withheld",!s$publishable,s$target_relation_to_issue=="past")
+csv<-read.csv(file.path(outdir,"mpox_forecasts.csv"))
+stopifnot(all(csv$type=="observation"),!any(csv$jurisdiction=="Philadelphia"))
+cat("PASS: native numeric parity, eight-region configured execution, output compatibility and real missing-data withholding through main.R.\n")
