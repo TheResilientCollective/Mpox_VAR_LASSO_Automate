@@ -40,8 +40,8 @@ prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisd
   target<-origin+14L
   # Only the shared contiguous history, never zero-fill unknown counts.
   first<-max(vapply(model_jurisdictions,function(j)as.numeric(min(d$date_week_start[d$Jurisdiction==j])),numeric(1)))
-  if(first>as.numeric(origin))stop("No overlapping training history")
-  dates<-seq(as.Date(first,origin="1970-01-01"),origin,by="week")
+  no_overlap<-first>as.numeric(origin)
+  dates<-if(no_overlap)as.Date(character()) else seq(as.Date(first,origin="1970-01-01"),origin,by="week")
   train<-data.frame(Week_Number=seq_along(dates),date_week_start=dates)
   for(j in model_jurisdictions) {
     x<-d[d$Jurisdiction==j,]
@@ -49,7 +49,7 @@ prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisd
   }
   # Retain full shared history: do not silently discard inconvenient gaps.
   missing<-sum(is.na(train))
-  reason<-if(missing)paste(missing,"unknown counts in shared training history") else
+  reason<-if(no_overlap)"No overlapping training history" else if(missing)paste(missing,"unknown counts in shared training history") else
     if(nrow(train)<52L)"Insufficient common training history" else
     if(target<week)"Two-week target is already past" else ""
   eligible<-portal_jurisdictions[as.numeric(target)>latest[portal_jurisdictions]]
