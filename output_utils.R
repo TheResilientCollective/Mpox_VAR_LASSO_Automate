@@ -42,6 +42,18 @@ write_forecasts_csv <- function(data_long, forecasts, portal_jurisdictions, outp
 
   # Forecasts for all requested jurisdictions
   jur_forecasts <- forecasts[forecasts$jurisdiction %in% portal_jurisdictions, ]
+  # A later local observation may exist beyond the common VAR origin.
+  # Never export an overlapping historical target as a prospective forecast.
+  if (nrow(jur_forecasts) > 0) {
+    observed <- jur_data[!is.na(jur_data$Cases), , drop=FALSE]
+    latest <- vapply(jur_forecasts$jurisdiction, function(j) {
+      dates <- as.Date(observed$date_week_start[observed$Jurisdiction==j])
+      if (!length(dates)) stop("No observations for forecast jurisdiction")
+      as.numeric(max(dates))
+    }, numeric(1))
+    if (any(as.numeric(as.Date(jur_forecasts$date_week_start)) <= latest))
+      stop("Legacy forecast overlaps observations; publication withheld")
+  }
 
   if (nrow(jur_forecasts) > 0) {
     forecast_df <- data.frame(
@@ -88,6 +100,9 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
 
   results <- list(
     summary = list(
+      status = "legacy_repair_unvalidated",
+      publishable = FALSE,
+      horizon_weeks = 2L,
       forecast_origin_date = as.character(forecast_data$last_data_date),
       forecast_date = as.character(forecast_data$forecast_date),
       jurisdictions = as.list(portal_jurisdictions),
