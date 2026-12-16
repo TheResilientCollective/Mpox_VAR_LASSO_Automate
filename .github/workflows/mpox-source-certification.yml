@@ -1,0 +1,45 @@
+name: Mpox source certification
+on:
+  push:
+    branches: [audit/mpox-operational-reconciliation]
+    paths: ['tests/certify_operational_sources.py','tests/audit_sd_direct.py','.github/workflows/mpox-source-certification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: refreshed-locked-inputs
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: locked-operational-data
+      - uses: actions/download-artifact@v4
+        with:
+          name: operational-reconciliation
+          run-id: 49720729565
+          github-token: ${{ github.token }}
+          path: prior-audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: la-direct-evidence
+          run-id: 49722014279
+          github-token: ${{ github.token }}
+          path: la-direct-evidence
+      - run: pip install requests==2.32.4 tableauhyperapi
+      - run: python -u tests/audit_sd_direct.py
+        continue-on-error: true
+      - run: python -u tests/certify_operational_sources.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-certification
+          path: |
+            source-certification/
+            sd-direct-evidence/
+          if-no-files-found: error
