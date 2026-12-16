@@ -120,3 +120,27 @@ stopifnot(s$status=="staging_unvalidated",!s$publishable,
   sum(s$primary_forecasts$classification=="future_week")==1L,
   sum(s$primary_forecasts$classification=="current_week")==6L)
 cat("PASS: actual independent native AR forecasts, per-location dates, and explicit current-week classification through main.R.\n")
+
+# Actual production configuration 49 contains only the aggregate CSV, and
+# Dagster supplies no model/portal jurisdiction parameters. Preserve defaults
+# on the whole archived operational aggregate, not just the eight visible cards.
+full<-read.csv(source_path,stringsAsFactors=FALSE)
+full$date_week_start<-as.Date(full$date_week_start)
+p<-apply_data_defaults(list(),full)
+stopifnot(setequal(p$model_jurisdictions,p$portal_jurisdictions),
+  !any(grepl("^philadelphia",tolower(p$model_jurisdictions))))
+cat("Registered default cohort:",length(p$model_jurisdictions),paste(p$model_jurisdictions,collapse=", "), "\n")
+indir<-tempfile("registered-input-");outdir<-file.path("clean-main-evidence","registered-default-candidate")
+dir.create(indir);dir.create(outdir)
+file.copy(source_path,file.path(indir,"mpox_combined_weekly.csv"))
+jsonlite::write_json(list(as_of="2026-12-16"),file.path(indir,"runtime_params.json"),auto_unbox=TRUE)
+rc<-system2("Rscript",c("--vanilla","main.R"),env=c(
+  paste0("SIMULATOR_INPUT_DIR=",indir),paste0("SIMULATOR_OUTPUT_DIR=",outdir),
+  paste0("SIMULATOR_RUNTIME_PARAMS_FILE=",file.path(indir,"runtime_params.json"))))
+stopifnot(rc==0L)
+s<-jsonlite::read_json(file.path(outdir,"results.json"),simplifyVector=TRUE)$summary
+stopifnot(!s$publishable,setequal(s$predictors,p$model_jurisdictions),setequal(s$jurisdictions,p$portal_jurisdictions))
+csv<-read.csv(file.path(outdir,"mpox_forecasts.csv"))
+stopifnot(setequal(unique(csv$jurisdiction),p$portal_jurisdictions))
+print(s$primary_forecasts)
+cat("PASS: actual registered-default configuration, all input jurisdictions except Philadelphia.\n")
