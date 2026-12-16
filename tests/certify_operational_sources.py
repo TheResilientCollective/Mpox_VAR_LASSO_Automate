@@ -36,6 +36,19 @@ def main():
     sd_path=pathlib.Path("sd-direct-evidence/summary.json")
     sd=json.loads(sd_path.read_text()) if sd_path.exists() else None
     result=certify(m,rows,la,sd)
+    # Preserve the original panel byte-for-byte. A separate corrected candidate
+    # records uncertain LA source blanks without interpreting them as zero.
+    uncertain={r["week"] for r in result["la_unconfirmed_panel_weeks"]}
+    candidate=OUT/"source_reconciled_candidate.csv"
+    with candidate.open("w",newline="") as h:
+        w=csv.DictWriter(h,fieldnames=[*rows[0].keys(),"source_status"]);w.writeheader()
+        for row in rows:
+            if row["Jurisdiction"]=="LA" and row["date_week_start"] in uncertain:
+                w.writerow({**row,"Cases":"","source_status":"unconfirmed_source_blank"})
+            else:w.writerow({**row,"source_status":"unchanged_diagnostic_input"})
+    result["candidate_sha256"]=hashlib.sha256(candidate.read_bytes()).hexdigest()
+    result["candidate_unconfirmed_count"]=len(uncertain)
+    result["candidate_model_ready"]=False
     (OUT/"status.json").write_text(json.dumps(result,indent=2))
     print(json.dumps(result))
     assert result["publishable"] is False
