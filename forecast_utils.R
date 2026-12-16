@@ -93,3 +93,39 @@ run_all_forecasts <- function(forecast_data, roll_window=1L,n_lags=25L) {
   }
   result[result$jurisdiction%in%forecast_data$eligible_jurisdictions,]
 }
+
+# Existing independent native AR model, used only when no prospective joint VAR
+# is available. Never advance the target or pad missing surveillance weeks.
+run_operational_forecasts <- function(f, allow_ar_fallback=TRUE, last_data_date=NULL) {
+  out<-data.frame(date_week_start=as.Date(character()),jurisdiction=character(),
+    method=character(),predicted=numeric(),lower_ci=numeric(),upper_ci=numeric())
+  if(!nzchar(f$reason)&&length(f$eligible_jurisdictions))out<-run_all_forecasts(f)
+  if(!isTRUE(allow_ar_fallback))return(out)
+  for(j in f$portal_jurisdictions){
+    x<-f$data_long[f$data_long$Jurisdiction==j,]
+    origin<-as.Date(f$latest[[j]],origin="1970-01-01")
+    if(!is.null(last_data_date))origin<-min(origin,as.Date(last_data_date))
+    target<-origin+14L
+    # Prefer the joint model unless an independent estimate reaches a later
+    # admissible week. An observed or past target is never served as a forecast.
+    joint<-out[out$jurisdiction==j & out$method=="VAR_LASSO",]
+    if(target<f$issue_week || as.numeric(target)<=f$latest[[j]] ||
+       (nrow(joint)&& (joint$date_week_start>f$issue_week || joint$date_week_start>=target)))next
+    if(origin<min(x$date_week_start))next
+    dates<-seq(min(x$date_week_start),origin,by="week")
+    tr<-data.frame(Week_Number=seq_along(dates),date_week_start=dates)
+    tr[[j]]<-x$Cases[match(dates,x$date_week_start)]
+    if(nrow(tr)<52L||anyNA(tr[[j]]))next
+    load_reference()
+    fu<-data.frame(Week_Number=nrow(tr)+1:2,date_week_start=origin+c(7L,14L))
+    fu[[j]]<-NA_real_
+    a<-tryCatch(MpoxTimeSeriesForecastingSD::AR_model(tr,fu,fu,jur_name=j,n_lags=8,lambda=.1)$forecasts_ar_model,
+      error=function(e){warning("AR fallback unavailable for ",j,": ",conditionMessage(e));NULL})
+    if(is.null(a)||nrow(a)!=1L||!identical(as.character(a$Jurisdiction),j)||
+       is.na(a$date_week_start)||as.Date(a$date_week_start)!=target||
+       !is.finite(a$Predicted)||a$Predicted<0||!is.na(a$Actual))next
+    out<-rbind(out[out$jurisdiction!=j,],data.frame(date_week_start=target,jurisdiction=j,
+      method="AR_LASSO",predicted=a$Predicted,lower_ci=NA_real_,upper_ci=NA_real_))
+  }
+  out
+}
