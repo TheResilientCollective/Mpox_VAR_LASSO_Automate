@@ -1,0 +1,42 @@
+name: Reduced reference operational contract
+on:
+  push:
+    branches: [audit/mpox-operational-reconciliation]
+    paths: ['reference_pipeline.R','run_reduced_reference.R','.github/workflows/mpox-reduced-operational.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-certification
+          run-id: 49722691203
+          github-token: ${{ github.token }}
+          path: certified
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("jsonlite","digest"))'
+      - run: |
+          candidate=$(find certified -name source_reconciled_candidate.csv -print -quit)
+          test -n "$candidate"
+          Rscript --vanilla run_reduced_reference.R "$candidate" 2026-12-15 operational-output
+          python - <<'PY'
+          import json, pathlib
+          s=json.load(open("operational-output/results.json"))["summary"]
+          assert s["status"]=="withheld" and s["publishable"] is False
+          assert s["missing_weeks"]==12 and len(s["predictors"])==10 and "Philadelphia" not in s["predictors"]
+          assert not pathlib.Path("operational-output/mpox_forecasts.csv").exists()
+          print("PASS: current reconciled panel correctly withheld; approved ten-series cohort")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reduced-reference-operational-status
+          path: operational-output/
