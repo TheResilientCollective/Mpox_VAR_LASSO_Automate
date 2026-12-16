@@ -61,3 +61,34 @@ stopifnot(s$status=="withheld",!s$publishable,s$target_relation_to_issue=="past"
 csv<-read.csv(file.path(outdir,"mpox_forecasts.csv"))
 stopifnot(all(csv$type=="observation"),!any(csv$jurisdiction=="Philadelphia"))
 cat("PASS: native numeric parity, eight-region configured execution, output compatibility and real missing-data withholding through main.R.\n")
+
+# Exercise the operational source product (not raw CDC reporting counts) using
+# the existing eight visible portal jurisdictions. This is a compatibility
+# run, not an assertion that deployed ResilientSims configuration 49 is identical.
+source_path<-"corrected-la-evidence/corrected_aggregate.csv"
+evidence<-jsonlite::read_json("corrected-la-evidence/evidence.json",simplifyVector=TRUE)
+stopifnot(identical(digest::digest(file=source_path,algo="sha256"),evidence$corrected_aggregate_sha256))
+actual<-read.csv(source_path,stringsAsFactors=FALSE)
+actual$date_week_start<-as.Date(actual$date_week_start)
+areas<-c("SanDiego","LosAngelesCounty","Washington","Texas","Illinois","Florida","Georgia","NewYorkCity")
+stopifnot(all(areas%in%actual$Jurisdiction))
+actual<-actual[actual$Jurisdiction%in%areas,]
+f<-prepare_forecast_data(actual,1L,"2026-12-16",areas,areas)
+print(list(as_of=as.character(f$as_of),origin=as.character(f$last_data_date),
+  target=as.character(f$forecast_date),reason=f$reason,missing=f$missing_count,
+  latest=as.list(setNames(format(as.Date(f$latest,origin="1970-01-01")),names(f$latest)))))
+# Actual source was archived Dec 15; the output must not masquerade as a live forecast.
+stopifnot(f$target_relation=="past",f$last_data_date==as.Date("2026-11-22"),
+  f$forecast_date==as.Date("2026-12-06"))
+# Numerical replay of the historical target with a truncated training input.
+# Current-snapshot data, not vintage/as-issued validation.
+past<-actual[actual$date_week_start<=f$last_data_date,]
+f<-prepare_forecast_data(past,1L,"2026-11-30",areas,areas)
+stopifnot(f$missing_count==0L,!nzchar(f$reason))
+v<-run_all_forecasts(f,1L,25L)
+stopifnot(setequal(v$jurisdiction[v$method=="VAR_LASSO"],areas))
+print(v[v$method=="VAR_LASSO",])
+v$classification<-"historical_replay_corrected_operational_aggregate"
+v$publishable<-FALSE
+write.csv(v,"clean-main-evidence/corrected_eight_region_diagnostic.csv",row.names=FALSE)
+cat("PASS: actual eight-region corrected aggregate runs natively; latest common target remains past.\n")
