@@ -1,0 +1,49 @@
+# Contract and numerical regression for the clean main upgrade.
+source("file_utils.R")
+source("forecast_utils.R")
+source("output_utils.R")
+load_reference()
+m<-jsonlite::read_json("locked-operational-data/manifest.json",simplifyVector=TRUE)
+input<-"locked-operational-data/panel.csv"
+stopifnot(identical(digest::digest(file=input,algo="sha256"),m$panel_sha256))
+d<-read.csv(input,stringsAsFactors=FALSE)
+d$date_week_start<-as.Date(d$date_week_start)
+# Archived same-vintage diagnostic, not an as-issued forecast.
+p<-apply_data_defaults(list(model_jurisdictions=c(m$cohort,"Philadelphia"),
+  portal_jurisdictions=c(m$cohort,"Philadelphia")),d)
+stopifnot(identical(p$model_jurisdictions,m$cohort),identical(p$portal_jurisdictions,m$cohort))
+f<-prepare_forecast_data(d,1L,"2026-11-30",p$model_jurisdictions,p$portal_jurisdictions)
+stopifnot(f$last_data_date==as.Date("2026-11-22"),f$forecast_date==as.Date("2026-12-06"),f$target_relation=="future_week",!nzchar(f$reason))
+v<-run_all_forecasts(f,1L,25L)
+var<-v[v$method=="VAR_LASSO",]
+stopifnot(nrow(var)==10L,abs(var$predicted[var$jurisdiction=="SanDiego"]-12.7163981)<1e-6,
+  abs(var$predicted[var$jurisdiction=="LA"]-12.4924732)<1e-6,
+  abs(var$predicted[var$jurisdiction=="NewYorkCity"]-1.2993752)<1e-6)
+print(var)
+# All existing portal locations are accepted by configuration, including three not in research cohort.
+areas<-c("SanDiego","LosAngelesCounty","Washington","Texas","Illinois","Florida","Georgia","NewYorkCity")
+dates<-seq(as.Date("2025-01-05"),by="week",length.out=101L)
+fixture<-do.call(rbind,lapply(seq_along(areas),function(j)data.frame(Jurisdiction=areas[j],
+  date_week_start=dates,Cases=as.integer((seq_along(dates)*j+seq_along(dates)^2)%%(9+j)))))
+p<-apply_data_defaults(list(model_jurisdictions=c(areas,"Philadelphia"),portal_jurisdictions=c(areas,"Philadelphia")),fixture)
+f<-prepare_forecast_data(fixture,1L,"2026-12-15",p$model_jurisdictions,p$portal_jurisdictions)
+# Last fixture week is Dec 6; target Dec 20.
+stopifnot(f$last_data_date==as.Date("2026-12-06"),f$forecast_date==as.Date("2026-12-20"),!nzchar(f$reason))
+v<-run_all_forecasts(f,1L,25L)
+stopifnot(setequal(v$jurisdiction[v$method=="VAR_LASSO"],areas))
+print(v[v$method=="VAR_LASSO",])
+dir.create("clean-main-evidence",showWarnings=FALSE)
+f$input_sha256<-digest::digest(fixture,algo="sha256")
+f$input_semantics<-"synthetic_fixture"
+f$source_release_id<-"fixture"
+write_outputs(f$data_long,v,f,areas,"clean-main-evidence")
+s<-jsonlite::read_json("clean-main-evidence/results.json",simplifyVector=TRUE)$summary
+stopifnot(identical(s$publishable,FALSE),identical(s$predictors,areas),
+  identical(s$forecast_csv_sha256,digest::digest(file="clean-main-evidence/mpox_forecasts.csv",algo="sha256")))
+# Real reconciled LA missing counts must withhold, not become zeros.
+cpath<-list.files("certified",pattern="source_reconciled_candidate.csv",recursive=TRUE,full.names=TRUE)
+stopifnot(length(cpath)==1L)
+c<-read.csv(cpath,stringsAsFactors=FALSE);c$date_week_start<-as.Date(c$date_week_start)
+f<-prepare_forecast_data(c,1L,"2026-12-15",m$cohort,m$cohort)
+stopifnot(f$missing_count==12L,nzchar(f$reason),f$target_relation=="past")
+cat("PASS: native numeric parity, eight-region configured execution, output compatibility and real missing-data withholding.\n")
