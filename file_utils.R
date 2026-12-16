@@ -98,8 +98,14 @@ load_runtime_params <- function(input_dir = NULL, filename = "runtime_params.jso
   }
 
   # Static defaults only - data-dependent defaults set by apply_data_defaults()
-  params$roll_window <- params$roll_window %||% 4
-  params$n_lags <- params$n_lags %||% 25
+  # The revised native model is fitted to unsmoothed weekly counts.
+  if (!is.null(params$roll_window) && params$roll_window != 1)
+    message("Legacy roll_window ignored by revised native model (no additional smoothing)")
+  params$roll_window <- 1L
+  if (!is.null(params$n_lags) && params$n_lags != 25)
+    stop("Updated reference model requires 25 VAR lags")
+  params$n_lags <- 25L
+  params$as_of <- params$as_of %||% format(Sys.time(), "%Y-%m-%d", tz="America/Los_Angeles")
 
   return(params)
 }
@@ -116,6 +122,8 @@ load_runtime_params <- function(input_dir = NULL, filename = "runtime_params.jso
 #' @return Updated params list with data-dependent defaults applied
 apply_data_defaults <- function(params, data) {
   jurisdictions_in_data <- unique(data$Jurisdiction)
+  is_philadelphia <- function(x) tolower(gsub("[^a-zA-Z]","",x)) %in% c("philadelphia","philadelphiacounty","philadelphiacity")
+  jurisdictions_in_data <- jurisdictions_in_data[!is_philadelphia(jurisdictions_in_data)]
 
   # model_jurisdictions: default to all jurisdictions in data
 
@@ -123,24 +131,25 @@ apply_data_defaults <- function(params, data) {
     params$model_jurisdictions <- jurisdictions_in_data
   }
 
+  params$model_jurisdictions <- unique(params$model_jurisdictions[!is_philadelphia(params$model_jurisdictions)])
+  absent <- setdiff(params$model_jurisdictions,jurisdictions_in_data)
+  if(length(absent)) stop("Configured model jurisdictions missing: ",paste(absent,collapse=", "))
+  if(length(params$model_jurisdictions)<2L) stop("VAR requires at least two jurisdictions")
+
   # portal_jurisdictions: default to all model_jurisdictions
   if (is.null(params$portal_jurisdictions)) {
     params$portal_jurisdictions <- params$model_jurisdictions
   }
 
+  params$portal_jurisdictions <- unique(params$portal_jurisdictions[!is_philadelphia(params$portal_jurisdictions)])
   # Validate portal_jurisdictions are in model_jurisdictions
   invalid <- setdiff(params$portal_jurisdictions, params$model_jurisdictions)
   if (length(invalid) > 0) {
-    warning(sprintf(
-      "portal_jurisdictions not in model_jurisdictions: %s (removing them)",
-      paste(invalid, collapse = ", ")
-    ))
-    params$portal_jurisdictions <- intersect(params$portal_jurisdictions, params$model_jurisdictions)
+    stop("Configured portal jurisdictions absent from model: ",paste(invalid,collapse=", "))
   }
 
   if (length(params$portal_jurisdictions) == 0) {
-    warning("No valid portal_jurisdictions, falling back to all model_jurisdictions")
-    params$portal_jurisdictions <- params$model_jurisdictions
+    stop("No configured portal jurisdictions remain")
   }
 
   params
@@ -173,7 +182,10 @@ load_mpox_data <- function(params, input_dir = NULL, filename = "mpox_combined_w
   }
 
   data <- read.csv(filepath, stringsAsFactors = FALSE)
-  data$date_week_start <- as.Date(data$date_week_start)
+  if(!all(c("Jurisdiction","date_week_start","Cases") %in% names(data)))stop("Invalid input schema")
+  original_dates <- as.character(data$date_week_start)
+  data$date_week_start <- as.Date(original_dates,format="%Y-%m-%d")
+  if(anyNA(data$date_week_start) || any(format(data$date_week_start)!=original_dates))stop("Invalid ISO week date")
 
   if (!is.null(params$last_data_date)) {
     cutoff <- as.Date(params$last_data_date)
@@ -181,10 +193,7 @@ load_mpox_data <- function(params, input_dir = NULL, filename = "mpox_combined_w
     message(sprintf("Filtered to dates <= %s", cutoff))
   }
 
-  if (!is.null(params$model_jurisdictions)) {
-    data <- data[data$Jurisdiction %in% params$model_jurisdictions, ]
-    message(sprintf("Filtered to %d jurisdictions", length(params$model_jurisdictions)))
-  }
+  # Keep all input jurisdictions until configuration and availability are checked.
 
   if (nrow(data) == 0) {
     stop("No data remaining after filtering")
