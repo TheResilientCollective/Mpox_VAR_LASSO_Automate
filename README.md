@@ -68,6 +68,7 @@ Run `main.R` directly from an R session or the command line. When ResilientSims 
 - **Parameters**: defaults defined in `file_utils.R`
 
 ```bash
+Rscript install_reference.R  # pinned upstream model; install during simulator build
 Rscript main.R
 ```
 
@@ -109,8 +110,10 @@ Parameters are provided as JSON (via `runtime_params.json` or defaults):
 | `model_jurisdictions` | all in data | Jurisdictions used to train the VAR model |
 | `portal_jurisdictions` | same as `model_jurisdictions` | Jurisdictions included in output |
 | `last_data_date` | latest in data | Data cutoff date |
-| `roll_window` | 4 | Smoothing window in weeks |
-| `n_lags` | 25 | Maximum AR lag order |
+| `roll_window` | 1 | Revised native model uses unsmoothed weekly counts |
+| `n_lags` | 25 | Native VAR lag order (fixed) |
+| `allow_ar_fallback` | true | Existing native AR-LASSO (8 lags) when the joint model cannot supply an equally current target |
+| `enable_publication` | false | Deployment-owner release switch; downstream validation still required |
 
 ## Output
 
@@ -161,6 +164,12 @@ ResilientSims-compatible metadata:
    - **AR-Lasso**: Univariate sparse autoregressive model per jurisdiction
    - **Naive**: 4-week rolling average baseline
 5. **Write output** — `output_utils.R` formats results into the forecast CSV and `results.json`.
+
+## Operational release rules
+
+The revised native joint VAR uses the actual shared observation cutoff. Philadelphia is excluded; all other configured jurisdictions remain unchanged. Independent native AR-LASSO may use a later local cutoff. Each prediction is exactly two weeks after its own origin. Current-week estimates and prospective forecasts are distinguished in `summary.primary_forecasts`; past or already observed targets are omitted. The shared VAR origin may be stale even when local forecasts are valid. No calibrated intervals are provided by the revised implementation. The CSV column names are unchanged, with additional origin/model metadata.
+
+Before enabling publication, verify the registered ResilientSims configuration and build command (`Rscript install_reference.R` at installation), corrected aggregate refresh, and downstream release gate. Do not enable publication for historical replay or diagnostic data.
 
 ## Modeling Details
 
