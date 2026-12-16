@@ -37,6 +37,7 @@ write_forecasts_csv <- function(data_long, forecasts, portal_jurisdictions, outp
     predicted = NA_real_,
     lower_ci = NA_real_,
     upper_ci = NA_real_,
+    forecast_origin=NA_character_, horizon_weeks=NA_integer_, model_version=NA_character_,
     stringsAsFactors = FALSE
   )
 
@@ -53,6 +54,8 @@ write_forecasts_csv <- function(data_long, forecasts, portal_jurisdictions, outp
       predicted = round(jur_forecasts$predicted, 2),
       lower_ci = round(jur_forecasts$lower_ci, 2),
       upper_ci = round(jur_forecasts$upper_ci, 2),
+      forecast_origin=as.character(as.Date(jur_forecasts$date_week_start)-14L),
+      horizon_weeks=2L, model_version=REFERENCE_SHA,
       stringsAsFactors = FALSE
     )
     output_df <- rbind(obs_df, forecast_df)
@@ -60,6 +63,11 @@ write_forecasts_csv <- function(data_long, forecasts, portal_jurisdictions, outp
     output_df <- obs_df
   }
 
+  for(j in unique(jur_forecasts$jurisdiction)) {
+    observed<-obs_df$epiweek_start[obs_df$jurisdiction==j & !is.na(obs_df$cases)]
+    if(!length(observed)||any(jur_forecasts$date_week_start[jur_forecasts$jurisdiction==j]<=max(observed)))
+      stop("Forecast overlaps observed data: ",j)
+  }
   output_file <- file.path(output_dir, "mpox_forecasts.csv")
   write.csv(output_df, file = output_file, row.names = FALSE, na = "")
 
@@ -88,10 +96,22 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
 
   results <- list(
     summary = list(
+      status=if(!length(forecast_data$forecast_jurisdictions %||% forecast_data$eligible_jurisdictions)) "withheld" else if(isTRUE(forecast_data$publishable)) "release_candidate" else "staging_unvalidated",
+      publishable=isTRUE(forecast_data$publishable), reason=forecast_data$reason,
+      model_revision=REFERENCE_SHA, input_sha256=forecast_data$input_sha256,
+      input_semantics=forecast_data$input_semantics,source_release_id=forecast_data$source_release_id,
+      forecast_csv_sha256=digest::digest(file=file.path(output_dir,"mpox_forecasts.csv"),algo="sha256"),
+      as_of=as.character(forecast_data$as_of), horizon_weeks=2L,
+      target_relation_to_issue=forecast_data$target_relation,
+      predictors=as.list(forecast_data$jurisdictions),
+      forecast_jurisdictions=as.list(forecast_data$forecast_jurisdictions %||% if(nzchar(forecast_data$reason)) character() else forecast_data$eligible_jurisdictions),
+      primary_forecasts=forecast_data$primary_forecasts %||% NULL,
+      latest_completed_by_jurisdiction=as.list(setNames(format(as.Date(forecast_data$latest,origin="1970-01-01")),names(forecast_data$latest))),
+      uncertainty="No calibrated intervals supplied by revised native model",
       forecast_origin_date = as.character(forecast_data$last_data_date),
       forecast_date = as.character(forecast_data$forecast_date),
       jurisdictions = as.list(portal_jurisdictions),
-      methods = c("VAR_LASSO", "AR_LASSO", "NAIVE")
+      methods = as.list(forecast_data$methods %||% c("VAR_LASSO", "AR_LASSO", "NAIVE"))
     ),
     plots = list(),
     output_manifest = list("mpox_forecasts.csv"),
