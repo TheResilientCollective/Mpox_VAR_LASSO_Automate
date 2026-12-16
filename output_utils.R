@@ -96,8 +96,8 @@ write_results_json <- function(forecast_data, portal_jurisdictions, output_dir =
 
   results <- list(
     summary = list(
-      status=if(!length(forecast_data$forecast_jurisdictions %||% forecast_data$eligible_jurisdictions)) "withheld" else "staging_unvalidated",
-      publishable=FALSE, reason=forecast_data$reason,
+      status=if(!length(forecast_data$forecast_jurisdictions %||% forecast_data$eligible_jurisdictions)) "withheld" else if(isTRUE(forecast_data$publishable)) "release_candidate" else "staging_unvalidated",
+      publishable=isTRUE(forecast_data$publishable), reason=forecast_data$reason,
       model_revision=REFERENCE_SHA, input_sha256=forecast_data$input_sha256,
       input_semantics=forecast_data$input_semantics,source_release_id=forecast_data$source_release_id,
       forecast_csv_sha256=digest::digest(file=file.path(output_dir,"mpox_forecasts.csv"),algo="sha256"),
