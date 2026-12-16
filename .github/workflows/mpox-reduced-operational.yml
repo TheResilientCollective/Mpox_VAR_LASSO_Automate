@@ -23,7 +23,7 @@ jobs:
         with:
           r-version: '4.5.2'
           use-public-rspm: true
-      - run: Rscript -e 'install.packages(c("jsonlite","digest"))'
+      - run: Rscript --vanilla -e 'install.packages(c("jsonlite","digest"), repos=Sys.getenv("RSPM")); stopifnot(requireNamespace("jsonlite"), requireNamespace("digest"))'
       - run: |
           candidate=$(find certified -name source_reconciled_candidate.csv -print -quit)
           test -n "$candidate"
