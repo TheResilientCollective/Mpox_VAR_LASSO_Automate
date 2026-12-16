@@ -1,0 +1,31 @@
+name: Mpox synthetic delay stress benchmark
+on:
+  push:
+    branches: [research/mpox-vintage-benchmark]
+    paths: ['research/benchmark_delay_stress.py', '.github/workflows/mpox-research-delay-stress.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-la-evidence
+          run-id: 49842613558
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1
+      - run: python research/benchmark_delay_stress.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: delay-stress-development
+          path: research-results/delay-stress/
