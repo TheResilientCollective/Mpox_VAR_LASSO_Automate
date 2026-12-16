@@ -10,7 +10,7 @@ data <- load_mpox_data(params)
 params <- apply_data_defaults(params,data)
 data <- data[data$Jurisdiction %in% params$model_jurisdictions,]
 forecast_data <- prepare_forecast_data(data,params$roll_window,params$as_of,
-  params$model_jurisdictions,params$portal_jurisdictions)
+  params$model_jurisdictions,params$portal_jurisdictions,params$last_data_date)
 if(nzchar(forecast_data$reason)||!length(forecast_data$eligible_jurisdictions)){
   forecasts<-data.frame(date_week_start=as.Date(character()),jurisdiction=character(),
     method=character(),predicted=numeric(),lower_ci=numeric(),upper_ci=numeric())
