@@ -7,7 +7,7 @@ load_reference <- function() {
   if(!nzchar(marker) || !identical(readLines(marker,warn=FALSE),REFERENCE_SHA))
     stop("Install the pinned revised model with install_reference.R")
 }
-prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisdictions, portal_jurisdictions) {
+prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisdictions, portal_jurisdictions, last_data_date=NULL) {
   if(!identical(as.integer(roll_window),1L))stop("No additional smoothing in revised model")
   issue_date <- as.Date(as_of,format="%Y-%m-%d")
   if(length(issue_date)!=1L || is.na(issue_date) || format(issue_date)!=as_of)stop("Invalid as_of")
@@ -31,6 +31,12 @@ prepare_forecast_data <- function(data_long, roll_window=1L, as_of, model_jurisd
   },numeric(1))
   if(anyNA(latest))stop("No completed observations for: ",paste(names(latest)[is.na(latest)],collapse=", "))
   origin<-as.Date(min(latest),origin="1970-01-01")
+  if(!is.null(last_data_date)){
+    cutoff<-as.Date(last_data_date,format="%Y-%m-%d")
+    if(length(cutoff)!=1L||is.na(cutoff)||format(cutoff)!=last_data_date||as.POSIXlt(cutoff)$wday!=0L)
+      stop("Invalid requested training cutoff")
+    origin<-min(origin,cutoff)
+  }
   target<-origin+14L
   # Only the shared contiguous history, never zero-fill unknown counts.
   first<-max(vapply(model_jurisdictions,function(j)as.numeric(min(d$date_week_start[d$Jurisdiction==j])),numeric(1)))
