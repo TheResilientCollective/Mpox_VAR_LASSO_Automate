@@ -1,0 +1,50 @@
+name: Frozen baseline staging runtime
+on:
+  push:
+    branches: [staging/native-var-recovery]
+    paths: ['baseline_staging.R','.github/workflows/baseline-staging.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: locked-operational-data
+          path: locked-operational-data
+          github-token: ${{ github.token }}
+          run-id: 49593779451
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - run: Rscript --vanilla install_reference.R
+      - run: Rscript --vanilla baseline_staging.R
+        env:
+          SIMULATOR_INPUT_DIR: locked-operational-data
+          SIMULATOR_OUTPUT_DIR: baseline-staging-output
+      - name: Validate exact fit and fail-closed publication
+        run: |
+          python - <<'PY'
+          import json,csv
+          from pathlib import Path
+          p=Path('baseline-staging-output')
+          s=json.loads((p/'results.json').read_text())['summary']
+          assert s['publishable'] is False and s['status']=='stale_or_observed'
+          assert s['missing_predictor']=='Philadelphia' and len(s['cohort'])==10
+          assert s['training_weeks']==100 and s['forecast_date']=='2026-12-06'
+          assert abs(s['diagnostic_prediction']-10.952822)<1e-5
+          with (p/'mpox_forecasts.csv').open() as f: rows=list(csv.DictReader(f))
+          assert rows and all(r['type']=='observation' and not r['predicted'] for r in rows)
+          print('PASS exact locked forecast; stale diagnostic never emitted as a public forecast')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-staging-output
+          path: baseline-staging-output/
+          if-no-files-found: error
