@@ -187,11 +187,7 @@ load_mpox_data <- function(params, input_dir = NULL, filename = "mpox_combined_w
   data$date_week_start <- as.Date(original_dates,format="%Y-%m-%d")
   if(anyNA(data$date_week_start) || any(format(data$date_week_start)!=original_dates))stop("Invalid ISO week date")
 
-  if (!is.null(params$last_data_date)) {
-    cutoff <- as.Date(params$last_data_date)
-    data <- data[data$date_week_start <= cutoff, ]
-    message(sprintf("Filtered to dates <= %s", cutoff))
-  }
+  # Preserve observations newer than a requested training cutoff for overlap checks.
 
   # Keep all input jurisdictions until configuration and availability are checked.
 
