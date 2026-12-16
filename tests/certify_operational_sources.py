@@ -19,10 +19,11 @@ def certify(manifest,panel,la,sd=None):
     if differences:blockers.append("LA source values differ from frozen panel")
     if target<=issue or target<=dt.date.fromisoformat(manifest["latest"]["SanDiego"]):
         blockers.append("Reference target is not a future unobserved week")
-    if "Philadelphia" not in manifest["cohort"]:blockers.append("Original research cohort is incomplete")
+    approved=["NewYorkCity","LA","Georgia","Illinois","NewJersey","SanDiego","Colorado","Massachusetts","Ohio","NewYork"]
+    if manifest["cohort"]!=approved:raise ValueError("Unexpected cohort; only the approved Philadelphia exclusion is allowed")
     if sd is None or not sd.get("matches_frozen"):blockers.append("San Diego direct source vintage not reconciled")
     blockers.append("Report-week and episode-week comparability and prospective performance not certified")
-    return dict(publishable=False,classification="diagnostic_only",panel_sha256=manifest["panel_sha256"],
+    return dict(publishable=False,classification="diagnostic_only",cohort="approved_reduced_10",excluded_predictors=["Philadelphia"],panel_sha256=manifest["panel_sha256"],
                 start=str(start),origin=str(origin),target=str(target),issue_week=str(issue),
                 la_source_latest=la["latest_direct"],la_unconfirmed_panel_weeks=gaps,
                 la_other_panel_differences=differences,blockers=blockers)
