@@ -4,7 +4,7 @@ Never interpret report-week rows as an episode-week reporting triangle.
 import csv, hashlib, json, pathlib, urllib.parse, urllib.request, datetime
 from collections import Counter, defaultdict
 BASE="https://data.cdc.gov/resource/x9gk-5huc.json"
-FIELDS="states,year,week,label,m1,m1_flag,m2,m2_flag,m3,m3_flag,m4,m4_flag,location1,location2,sort_order,geocode"
+FIELDS=":id,states,year,week,label,m1,m1_flag,m2,m2_flag,m3,m3_flag,m4,m4_flag,location1,location2,sort_order,geocode"
 def fetch():
     rows=[];offset=0
     while True:
@@ -15,8 +15,8 @@ def fetch():
         rows.extend(page);offset+=len(page)
         if len(page)<5000:break
     if not rows:raise ValueError("Empty CDC response")
-    keys=[(r.get("year"),r.get("week"),r.get("location1")) for r in rows]
-    if len(set(keys))!=len(keys):raise ValueError("Duplicate source keys; investigate before harmonization")
+    ids=[r.get(":id") for r in rows]
+    if None in ids or len(set(ids))!=len(ids):raise ValueError("Unstable source pagination: missing or repeated row ID")
     return rows
 def profile(rows):
     groups=defaultdict(list)
@@ -31,7 +31,13 @@ if __name__=="__main__":
     raw=json.dumps(rows,sort_keys=True,separators=(",",":")).encode()
     (out/"notification_rows.json").write_bytes(raw)
     p=profile(rows)
-    manifest={"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"source":BASE,"sha256":hashlib.sha256(raw).hexdigest(),"rows":len(rows),"classification":"as-published weekly notification tables retrieved today; not event-date revision triangles","groups":p}
+    keys=defaultdict(list)
+    for r in rows:keys[(r.get("year"),r.get("week"),r.get("location1"))].append(r)
+    duplicates=[{"key":k,"rows":v,"identical_payload":len({json.dumps({a:b for a,b in r.items() if a!=":id"},sort_keys=True) for r in v})==1} for k,v in keys.items() if len(v)>1]
+    (out/"duplicate_keys.json").write_text(json.dumps(duplicates,indent=2))
+    print("Duplicate source groups:",len(duplicates),"rows:",sum(len(d["rows"]) for d in duplicates),"conflicting payload groups:",sum(not d["identical_payload"] for d in duplicates))
+    for d in duplicates[:10]:print("Duplicate example",json.dumps(d))
+    manifest={"retrieved_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"source":BASE,"sha256":hashlib.sha256(raw).hexdigest(),"rows":len(rows),"classification":"as-published weekly notification tables retrieved today; not event-date revision triangles","groups":p,"duplicate_groups":len(duplicates),"harmonization_ready":not duplicates}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("Rows:",len(rows),"SHA256:",manifest["sha256"])
     for k,v in p.items():
