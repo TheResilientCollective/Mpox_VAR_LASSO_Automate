@@ -1,0 +1,33 @@
+name: Verify LA weekly source encoding
+on:
+  push:
+    branches: [fix/main-native-mpox]
+    paths: ['.github/workflows/mpox-la-source-encoding.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: la-direct-evidence
+          run-id: 49722014279
+          github-token: ${{ github.token }}
+          path: la-evidence
+      - run: |
+          python - <<'PY'
+          import pathlib,json,collections,datetime as dt
+          p=next(pathlib.Path("la-evidence").rglob("powerbi.json"))
+          raw=json.loads(p.read_text())["results"][0]["result"]["data"]
+          ds=raw["dsr"]["DS"][0]
+          rows=ds["PH"][1]["DM1"]
+          print("descriptor",json.dumps(raw.get("descriptor",{}))[:10000])
+          print("dataset keys",list(ds))
+          print("row shapes",collections.Counter(tuple(sorted(r)) for r in rows))
+          print("first five",json.dumps(rows[:5]))
+          print("rows with compression markers",json.dumps([r for r in rows if "R" in r or "Ø" in r][:50]))
+          print("short rows",json.dumps([r for r in rows if len(r.get("C",[]))<2][:50]))
+          print("last five",json.dumps(rows[-5:]))
+          PY
