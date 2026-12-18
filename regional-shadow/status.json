@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage": "regional_shadow",
   "publishable": false,
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-18",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
   "commit": "64779744b11d2002c438e0c57d44f1c4ee26ce32",
   "source_sha256": {
@@ -150,7 +150,7 @@
         }
       ],
       "last_observed": 5,
-      "age_days": 11,
+      "age_days": 12,
       "target_relation": "future_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -320,7 +320,7 @@
         }
       ],
       "last_observed": 2,
-      "age_days": 25,
+      "age_days": 26,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Experimental persistence fallback for reporting delay; selected model did not pass validation",
@@ -472,7 +472,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -642,7 +642,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -812,7 +812,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -982,7 +982,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1152,7 +1152,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1322,7 +1322,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 18,
+      "age_days": 19,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1422,5 +1422,5 @@
     "No calibrated intervals or public publication; native VAR-LASSO unchanged."
   ],
   "validation_status": "passed_regional_contract_checks",
-  "run_id": "50094605133"
+  "run_id": "50332124563"
 }
