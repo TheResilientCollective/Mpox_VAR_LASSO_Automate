@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage": "regional_shadow",
   "publishable": false,
-  "as_of": "2026-12-20",
+  "as_of": "2026-12-21",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
   "commit": "64779744b11d2002c438e0c57d44f1c4ee26ce32",
   "source_sha256": {
@@ -150,7 +150,7 @@
         }
       ],
       "last_observed": 5,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -320,7 +320,7 @@
         }
       ],
       "last_observed": 4,
-      "age_days": 7,
+      "age_days": 8,
       "target_relation": "future_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -490,7 +490,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -642,7 +642,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -794,7 +794,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -946,7 +946,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1098,7 +1098,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1250,7 +1250,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 21,
+      "age_days": 22,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1332,5 +1332,5 @@
     "No calibrated intervals or public publication; native VAR-LASSO unchanged."
   ],
   "validation_status": "passed_regional_contract_checks",
-  "run_id": "50646844864"
+  "run_id": "50839742166"
 }
