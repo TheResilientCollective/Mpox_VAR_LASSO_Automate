@@ -5,9 +5,9 @@
   "status": "experimental",
   "reference_status": "withheld",
   "reason": "Missing required predictor(s): Philadelphia",
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "run_id": "51807021966",
+  "run_id": "51968056062",
   "commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "source_sha256": {
     "sd": "4d7bae97de5104c9cff4d9dc6ec585e307f8c76086086a3db78b02805640c757",
