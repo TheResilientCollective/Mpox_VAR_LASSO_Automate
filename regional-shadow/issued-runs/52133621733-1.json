@@ -1,0 +1,1442 @@
+{
+  "schema_version": 1,
+  "stage": "regional_shadow",
+  "publishable": false,
+  "as_of": "2026-12-27",
+  "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
+  "commit": "64779744b11d2002c438e0c57d44f1c4ee26ce32",
+  "source_sha256": {
+    "sd": "4d7bae97de5104c9cff4d9dc6ec585e307f8c76086086a3db78b02805640c757",
+    "aggregate": "38a6fb86ed3b4d43d41abf212202b27605758dbcbc55d0b51c957d90570f9897"
+  },
+  "available_source_jurisdictions": [
+    "Alabama",
+    "Alaska",
+    "AmericanSamoa",
+    "Arizona",
+    "Arkansas",
+    "California",
+    "Colorado",
+    "CommonwealthOfNorthernMarianaIslands",
+    "Connecticut",
+    "Delaware",
+    "DistrictOfColumbia",
+    "Florida",
+    "Georgia",
+    "Guam",
+    "Hawaii",
+    "Idaho",
+    "Illinois",
+    "Indiana",
+    "Iowa",
+    "Kansas",
+    "Kentucky",
+    "LA",
+    "Louisiana",
+    "Maine",
+    "Maryland",
+    "Massachusetts",
+    "Michigan",
+    "Minnesota",
+    "Mississippi",
+    "Missouri",
+    "Montana",
+    "Nebraska",
+    "Nevada",
+    "NewHampshire",
+    "NewJersey",
+    "NewMexico",
+    "NewYork",
+    "NewYorkCity",
+    "NorthCarolina",
+    "NorthDakota",
+    "NorthernMarianaIslands",
+    "Ohio",
+    "Oklahoma",
+    "Oregon",
+    "Pennsylvania",
+    "PuertoRico",
+    "RhodeIsland",
+    "SanDiego",
+    "SanFranciscoCounty",
+    "SouthCarolina",
+    "SouthDakota",
+    "Tennessee",
+    "Texas",
+    "U.s.VirginIslands",
+    "Utah",
+    "Vermont",
+    "Virginia",
+    "Washington",
+    "WestVirginia",
+    "Wisconsin",
+    "Wyoming"
+  ],
+  "regions": [
+    {
+      "jurisdiction": "SanDiego",
+      "source": "local_verified_against_aggregate",
+      "reported_rows": 238,
+      "training_rows": 206,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-01-08",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 8
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 2
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 5
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 21
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 15
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 15
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 13
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 15
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 10
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 1
+        }
+      ],
+      "last_observed": 1,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 1,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 9.75,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 7.30111414,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 2.64249027,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 0.88461538,
+            "rmse": 1.09192843,
+            "bias": -0.11538462,
+            "upward_mae": 1.3
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 0.72115385,
+            "rmse": 0.88388348,
+            "bias": -0.14423077,
+            "upward_mae": 1.025
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 0.75816961,
+            "rmse": 0.92072682,
+            "bias": -0.10629407,
+            "upward_mae": 1.08178456
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 0.69346762,
+            "rmse": 0.83686951,
+            "bias": 0.01212683,
+            "upward_mae": 0.88286291
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 3.04166667,
+            "rmse": 5.68257571,
+            "bias": -0.375,
+            "upward_mae": 5.85714286
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 3.16666667,
+            "rmse": 5.65547301,
+            "bias": -1.1875,
+            "upward_mae": 5.71428571
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 3.18547669,
+            "rmse": 5.61722287,
+            "bias": -0.499677,
+            "upward_mae": 5.65594878
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 2.95039478,
+            "rmse": 5.57411207,
+            "bias": -1.22156703,
+            "upward_mae": 5.82479604
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "ARIMA",
+        "holdout_baseline_gate": true,
+        "display_method": "ARIMA",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "LA",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 240,
+      "training_rows": 206,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-01-08",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 5
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 8
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 7
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 15
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 10
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 9
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 11
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 14
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 13
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 18
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 22
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 21
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 17
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 4
+        }
+      ],
+      "last_observed": 4,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 4,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 16,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 11.24690534,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 11.82148328,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 3.23076923,
+            "rmse": 4.26975049,
+            "bias": 0.69230769,
+            "upward_mae": 4.125
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 2.69230769,
+            "rmse": 3.16151741,
+            "bias": 1.21153846,
+            "upward_mae": 2.09375
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 3.06509056,
+            "rmse": 3.66883588,
+            "bias": 1.18707553,
+            "upward_mae": 3.02426925
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 2.64597738,
+            "rmse": 3.25535592,
+            "bias": 0.88734522,
+            "upward_mae": 2.58736185
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 3.58333333,
+            "rmse": 5.11533642,
+            "bias": -0.75,
+            "upward_mae": 3.71428571
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 3.48958333,
+            "rmse": 5.21441312,
+            "bias": -1.92708333,
+            "upward_mae": 4.53571429
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 3.51675193,
+            "rmse": 5.33775767,
+            "bias": -1.30412196,
+            "upward_mae": 4.1332236
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 3.43015151,
+            "rmse": 5.19566421,
+            "bias": -1.35822248,
+            "upward_mae": 4.10011823
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "ARIMA",
+        "holdout_baseline_gate": true,
+        "display_method": "ARIMA",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "Washington",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 9
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 0
+        }
+      ],
+      "last_observed": 0,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "withheld",
+      "reason": "Horizon-specific validation or selected model failed",
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 3.25,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 1.8562399,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 1.44516129,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 0.46153846,
+            "rmse": 0.96076892,
+            "bias": 0.23076923,
+            "upward_mae": 1
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 0.43269231,
+            "rmse": 0.73543551,
+            "bias": 0.31730769,
+            "upward_mae": 0.75
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 0.52931341,
+            "rmse": 0.98563266,
+            "bias": 0.48390038,
+            "upward_mae": 0.7874172
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 1.59794812,
+            "rmse": 1.63456608,
+            "bias": 1.51423771,
+            "upward_mae": 0.89096582
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 0.875,
+            "rmse": 2.16986943,
+            "bias": -0.375,
+            "upward_mae": 5
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 1.04166667,
+            "rmse": 2.29128785,
+            "bias": -0.45833333,
+            "upward_mae": 6
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 1.00784068,
+            "rmse": 2.30620745,
+            "bias": -0.5318834,
+            "upward_mae": 6.15889631
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 1.91380348,
+            "rmse": 2.33607395,
+            "bias": 0.69210839,
+            "upward_mae": 4.88678038
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "MEAN4",
+        "holdout_baseline_gate": false
+      }
+    },
+    {
+      "jurisdiction": "Texas",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 4
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 1
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 0
+        }
+      ],
+      "last_observed": 0,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 0,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.16857889,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 0.48038623,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 1.34615385,
+            "rmse": 2.15727749,
+            "bias": 0.42307692,
+            "upward_mae": 2
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 1.48076923,
+            "rmse": 2.12697872,
+            "bias": 0.75,
+            "upward_mae": 1.625
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 1.44173398,
+            "rmse": 2.17485866,
+            "bias": 0.76385971,
+            "upward_mae": 1.42771401
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 1.62031063,
+            "rmse": 2.18213189,
+            "bias": 1.13010933,
+            "upward_mae": 1.31505586
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 1.33333333,
+            "rmse": 2.04124145,
+            "bias": 0,
+            "upward_mae": 2.28571429
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 1.0625,
+            "rmse": 1.5495295,
+            "bias": -0.04166667,
+            "upward_mae": 1.82142857
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 1.10176459,
+            "rmse": 1.6060778,
+            "bias": -0.15345712,
+            "upward_mae": 2.10463761
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 1.05644577,
+            "rmse": 1.5491,
+            "bias": -0.07400646,
+            "upward_mae": 1.888253
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "Illinois",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 7
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 9
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 1
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 6
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 3
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 9
+        }
+      ],
+      "last_observed": 9,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 9,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 3,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 6.78654303,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 7.54585249,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 0.46153846,
+            "rmse": 1.14354375,
+            "bias": 0,
+            "upward_mae": 3
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 0.46153846,
+            "rmse": 0.98790766,
+            "bias": 0,
+            "upward_mae": 3
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 0.55472652,
+            "rmse": 1.10274201,
+            "bias": 0.09929507,
+            "upward_mae": 2.96030442
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 1.03109107,
+            "rmse": 1.37460513,
+            "bias": 0.66004625,
+            "upward_mae": 2.4117913
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 2.58333333,
+            "rmse": 3.74165739,
+            "bias": -0.5,
+            "upward_mae": 4.11111111
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 2.35416667,
+            "rmse": 3.127499,
+            "bias": -0.54166667,
+            "upward_mae": 3.63888889
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 2.23970882,
+            "rmse": 3.17090974,
+            "bias": -0.46572964,
+            "upward_mae": 3.63359931
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 2.49884139,
+            "rmse": 3.34265381,
+            "bias": -0.4791432,
+            "upward_mae": 3.97064612
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "Florida",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 1
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 4
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 3
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 3
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 3
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 3
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 2
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 2
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 2
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 2
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 4
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 0
+        }
+      ],
+      "last_observed": 0,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 0,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.59855488,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 1.37861216,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 2.46153846,
+            "rmse": 3.53009043,
+            "bias": 0.07692308,
+            "upward_mae": 4.42857143
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 2.69230769,
+            "rmse": 3.70096141,
+            "bias": 0.13461538,
+            "upward_mae": 4.85714286
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 2.62545162,
+            "rmse": 3.52836475,
+            "bias": 0.09054506,
+            "upward_mae": 4.7397074
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 2.70250608,
+            "rmse": 3.47705065,
+            "bias": 0.21435133,
+            "upward_mae": 4.55200304
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 1.25,
+            "rmse": 1.70782513,
+            "bias": 0,
+            "upward_mae": 1.875
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 1.22916667,
+            "rmse": 1.53772017,
+            "bias": 0.02083333,
+            "upward_mae": 1.46875
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 1.28194838,
+            "rmse": 1.58461713,
+            "bias": -0.06139339,
+            "upward_mae": 1.61652658
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 1.14609639,
+            "rmse": 1.49150325,
+            "bias": 0.37623444,
+            "upward_mae": 1.02986791
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "Georgia",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 0
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 0
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 9
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 0
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 0
+        }
+      ],
+      "last_observed": 0,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 0,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 0,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 0.05586908,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 0.64427996,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 0.23076923,
+            "rmse": 0.83205029,
+            "bias": 0.23076923,
+            "upward_mae": null
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 0.375,
+            "rmse": 0.9133097,
+            "bias": 0.375,
+            "upward_mae": null
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 0.36357339,
+            "rmse": 0.9033234,
+            "bias": 0.36357339,
+            "upward_mae": null
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 0.68775123,
+            "rmse": 0.94022134,
+            "bias": 0.68775123,
+            "upward_mae": null
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 2.25,
+            "rmse": 5.80947502,
+            "bias": 0,
+            "upward_mae": 13.5
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 2.25,
+            "rmse": 4.59279327,
+            "bias": 0,
+            "upward_mae": 13.5
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 2.71994717,
+            "rmse": 4.93362474,
+            "bias": 0.46994717,
+            "upward_mae": 13.5
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 2.47405435,
+            "rmse": 4.54180865,
+            "bias": 0.27076243,
+            "upward_mae": 13.21975152
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "PERSISTENCE",
+        "holdout_baseline_gate": true,
+        "display_method": "PERSISTENCE",
+        "display_policy": "validated_selection"
+      }
+    },
+    {
+      "jurisdiction": "NewYorkCity",
+      "source": "aggregate_public_series_unreconciled",
+      "reported_rows": 155,
+      "training_rows": 155,
+      "omitted_before_contiguous_tail": 0,
+      "training_start": "2023-12-31",
+      "origin": "2026-12-13",
+      "target": "2026-12-27",
+      "horizon_weeks": 2,
+      "observations": [
+        {
+          "date": "2026-08-30",
+          "cases": 6
+        },
+        {
+          "date": "2026-09-06",
+          "cases": 2
+        },
+        {
+          "date": "2026-09-13",
+          "cases": 15
+        },
+        {
+          "date": "2026-09-20",
+          "cases": 9
+        },
+        {
+          "date": "2026-09-27",
+          "cases": 10
+        },
+        {
+          "date": "2026-10-04",
+          "cases": 6
+        },
+        {
+          "date": "2026-10-11",
+          "cases": 7
+        },
+        {
+          "date": "2026-10-18",
+          "cases": 8
+        },
+        {
+          "date": "2026-10-25",
+          "cases": 7
+        },
+        {
+          "date": "2026-11-01",
+          "cases": 5
+        },
+        {
+          "date": "2026-11-08",
+          "cases": 9
+        },
+        {
+          "date": "2026-11-15",
+          "cases": 8
+        },
+        {
+          "date": "2026-11-22",
+          "cases": 7
+        },
+        {
+          "date": "2026-11-29",
+          "cases": 0
+        },
+        {
+          "date": "2026-12-06",
+          "cases": 11
+        },
+        {
+          "date": "2026-12-13",
+          "cases": 14
+        }
+      ],
+      "last_observed": 14,
+      "age_days": 14,
+      "target_relation": "current_week",
+      "status": "experimental",
+      "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
+      "models": {
+        "PERSISTENCE": {
+          "value": 14,
+          "reason": null
+        },
+        "MEAN4": {
+          "value": 8,
+          "reason": null
+        },
+        "AR_LASSO": {
+          "value": 9.97558829,
+          "reason": null
+        },
+        "ARIMA": {
+          "value": 8.90285447,
+          "reason": null
+        }
+      },
+      "validation": {
+        "vintage": "latest_revised_snapshot_not_as_issued",
+        "selection": {
+          "PERSISTENCE": {
+            "n": 26,
+            "mae": 2.96153846,
+            "rmse": 3.98555083,
+            "bias": 0.34615385,
+            "upward_mae": 3.77777778
+          },
+          "MEAN4": {
+            "n": 26,
+            "mae": 2.50961538,
+            "rmse": 3.094272,
+            "bias": 0.54807692,
+            "upward_mae": 3.05555556
+          },
+          "AR_LASSO": {
+            "n": 26,
+            "mae": 2.45725891,
+            "rmse": 3.13068352,
+            "bias": 0.59354442,
+            "upward_mae": 2.93498135
+          },
+          "ARIMA": {
+            "n": 26,
+            "mae": 2.45662594,
+            "rmse": 3.05479241,
+            "bias": 0.6129718,
+            "upward_mae": 2.81497853
+          }
+        },
+        "holdout": {
+          "PERSISTENCE": {
+            "n": 24,
+            "mae": 3.70833333,
+            "rmse": 4.7914855,
+            "bias": -1.04166667,
+            "upward_mae": 4.38461538
+          },
+          "MEAN4": {
+            "n": 24,
+            "mae": 2.9375,
+            "rmse": 3.83989475,
+            "bias": -1.20833333,
+            "upward_mae": 3.71153846
+          },
+          "AR_LASSO": {
+            "n": 24,
+            "mae": 3.1185324,
+            "rmse": 4.1727115,
+            "bias": -1.25612116,
+            "upward_mae": 3.91810977
+          },
+          "ARIMA": {
+            "n": 24,
+            "mae": 2.94370563,
+            "rmse": 4.03133396,
+            "bias": -1.42335697,
+            "upward_mae": 3.77623326
+          }
+        },
+        "horizon_weeks": 2,
+        "selection_origins": 26,
+        "holdout_origins": 24,
+        "selected_candidate": "ARIMA",
+        "holdout_baseline_gate": true,
+        "display_method": "ARIMA",
+        "display_policy": "validated_selection"
+      }
+    }
+  ],
+  "limitations": [
+    "No historical data vintages: retrospective results may be optimistic.",
+    "Aggregate series may differ from research raw counts; no mixed historical sources.",
+    "No calibrated intervals or public publication; native VAR-LASSO unchanged."
+  ],
+  "validation_status": "passed_regional_contract_checks",
+  "run_id": "52133621733"
+}
