@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage": "regional_shadow",
   "publishable": false,
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
   "commit": "64779744b11d2002c438e0c57d44f1c4ee26ce32",
   "source_sha256": {
     "sd": "4d7bae97de5104c9cff4d9dc6ec585e307f8c76086086a3db78b02805640c757",
-    "aggregate": "38a6fb86ed3b4d43d41abf212202b27605758dbcbc55d0b51c957d90570f9897"
+    "aggregate": "576f7bcbac289fe5423d85d5426a4ee2f13bc8cc7fe8e19009841d38985010ea"
   },
   "available_source_jurisdictions": [
     "Alabama",
@@ -150,7 +150,7 @@
         }
       ],
       "last_observed": 1,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -320,7 +320,7 @@
         }
       ],
       "last_observed": 4,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -334,11 +334,11 @@
           "reason": null
         },
         "AR_LASSO": {
-          "value": 11.24690534,
+          "value": 10.38180091,
           "reason": null
         },
         "ARIMA": {
-          "value": 11.82148328,
+          "value": 10.81121574,
           "reason": null
         }
       },
@@ -347,69 +347,69 @@
         "selection": {
           "PERSISTENCE": {
             "n": 26,
-            "mae": 3.23076923,
-            "rmse": 4.26975049,
+            "mae": 2.38461538,
+            "rmse": 3.24629967,
             "bias": 0.69230769,
-            "upward_mae": 4.125
+            "upward_mae": 2.44444444
           },
           "MEAN4": {
             "n": 26,
-            "mae": 2.69230769,
-            "rmse": 3.16151741,
-            "bias": 1.21153846,
-            "upward_mae": 2.09375
+            "mae": 2.68269231,
+            "rmse": 3.14665573,
+            "bias": 1.16346154,
+            "upward_mae": 1.91666667
           },
           "AR_LASSO": {
             "n": 26,
-            "mae": 3.06509056,
-            "rmse": 3.66883588,
-            "bias": 1.18707553,
-            "upward_mae": 3.02426925
+            "mae": 2.55682263,
+            "rmse": 3.10666834,
+            "bias": 1.15195805,
+            "upward_mae": 1.99782458
           },
           "ARIMA": {
             "n": 26,
-            "mae": 2.64597738,
-            "rmse": 3.25535592,
-            "bias": 0.88734522,
-            "upward_mae": 2.58736185
+            "mae": 2.42671612,
+            "rmse": 2.93678329,
+            "bias": 1.04954409,
+            "upward_mae": 1.77642532
           }
         },
         "holdout": {
           "PERSISTENCE": {
             "n": 24,
-            "mae": 3.58333333,
-            "rmse": 5.11533642,
+            "mae": 3.41666667,
+            "rmse": 5.01663898,
             "bias": -0.75,
-            "upward_mae": 3.71428571
+            "upward_mae": 3.33333333
           },
           "MEAN4": {
             "n": 24,
-            "mae": 3.48958333,
-            "rmse": 5.21441312,
-            "bias": -1.92708333,
-            "upward_mae": 4.53571429
+            "mae": 3.41666667,
+            "rmse": 5.1381944,
+            "bias": -1.91666667,
+            "upward_mae": 4.18333333
           },
           "AR_LASSO": {
             "n": 24,
-            "mae": 3.51675193,
-            "rmse": 5.33775767,
-            "bias": -1.30412196,
-            "upward_mae": 4.1332236
+            "mae": 3.45143785,
+            "rmse": 5.27814337,
+            "bias": -1.23218653,
+            "upward_mae": 3.74784644
           },
           "ARIMA": {
             "n": 24,
-            "mae": 3.43015151,
-            "rmse": 5.19566421,
-            "bias": -1.35822248,
-            "upward_mae": 4.10011823
+            "mae": 3.35151114,
+            "rmse": 5.07154379,
+            "bias": -1.48890981,
+            "upward_mae": 3.87591537
           }
         },
         "horizon_weeks": 2,
         "selection_origins": 26,
         "holdout_origins": 24,
-        "selected_candidate": "ARIMA",
+        "selected_candidate": "PERSISTENCE",
         "holdout_baseline_gate": true,
-        "display_method": "ARIMA",
+        "display_method": "PERSISTENCE",
         "display_policy": "validated_selection"
       }
     },
@@ -490,7 +490,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "withheld",
       "reason": "Horizon-specific validation or selected model failed",
@@ -658,7 +658,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -828,7 +828,7 @@
         }
       ],
       "last_observed": 9,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -998,7 +998,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1168,7 +1168,7 @@
         }
       ],
       "last_observed": 0,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1248,7 +1248,7 @@
             "n": 24,
             "mae": 2.47405435,
             "rmse": 4.54180865,
-            "bias": 0.27076243,
+            "bias": 0.27076244,
             "upward_mae": 13.21975152
           }
         },
@@ -1338,7 +1338,7 @@
         }
       ],
       "last_observed": 14,
-      "age_days": 14,
+      "age_days": 15,
       "target_relation": "current_week",
       "status": "experimental",
       "reason": "Shadow only; source semantics, as-issued performance and public promotion not certified",
@@ -1438,5 +1438,5 @@
     "No calibrated intervals or public publication; native VAR-LASSO unchanged."
   ],
   "validation_status": "passed_regional_contract_checks",
-  "run_id": "52133621733"
+  "run_id": "52331066267"
 }
