@@ -5,13 +5,13 @@
   "status": "experimental",
   "reference_status": "withheld",
   "reason": "Missing required predictor(s): Philadelphia",
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "run_id": "52130038724",
+  "run_id": "52325925249",
   "commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "source_sha256": {
     "sd": "4d7bae97de5104c9cff4d9dc6ec585e307f8c76086086a3db78b02805640c757",
-    "aggregate": "38a6fb86ed3b4d43d41abf212202b27605758dbcbc55d0b51c957d90570f9897"
+    "aggregate": "576f7bcbac289fe5423d85d5426a4ee2f13bc8cc7fe8e19009841d38985010ea"
   },
   "origin": "2026-12-13",
   "target": "2026-12-27",
@@ -160,8 +160,8 @@
     {
       "jurisdiction": "LA",
       "weeks": 98,
-      "equal_weeks": 88,
-      "mae": 0.31632653
+      "equal_weeks": 97,
+      "mae": 0.01020408
     },
     {
       "jurisdiction": "Georgia",
