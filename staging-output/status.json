@@ -5,22 +5,18 @@
   "status": "experimental",
   "reference_status": "withheld",
   "reason": "Missing required predictor(s): Philadelphia",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-31",
   "model_revision": "251f78c8a82d52cf5095e8f3c36e9bdf5a1c0cd3",
-  "run_id": "52552391820",
+  "run_id": "52990463234",
   "commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
   "source_sha256": {
-    "sd": "4d7bae97de5104c9cff4d9dc6ec585e307f8c76086086a3db78b02805640c757",
-    "aggregate": "576f7bcbac289fe5423d85d5426a4ee2f13bc8cc7fe8e19009841d38985010ea"
+    "sd": "4528ebd3370ff66a2bb1451b5edf4621ac7539d710fed6ef641bce18aaeee301",
+    "aggregate": "f774b7e77f52378d503adb2e0bf9e2a014392e1b88ca1402ecf2560e29e96938"
   },
-  "origin": "2026-12-13",
-  "target": "2026-12-27",
-  "target_relation": "current_week",
+  "origin": "2026-12-20",
+  "target": "2027-01-03",
+  "target_relation": "future_week",
   "observations": [
-    {
-      "date": "2026-08-30",
-      "cases": 0
-    },
     {
       "date": "2026-09-06",
       "cases": 0
@@ -59,26 +55,30 @@
     },
     {
       "date": "2026-11-08",
-      "cases": 15
+      "cases": 16
     },
     {
       "date": "2026-11-15",
-      "cases": 15
+      "cases": 14
     },
     {
       "date": "2026-11-22",
-      "cases": 13
-    },
-    {
-      "date": "2026-11-29",
       "cases": 15
     },
     {
+      "date": "2026-11-29",
+      "cases": 17
+    },
+    {
       "date": "2026-12-06",
-      "cases": 10
+      "cases": 11
     },
     {
       "date": "2026-12-13",
+      "cases": 11
+    },
+    {
+      "date": "2026-12-20",
       "cases": 1
     }
   ],
@@ -116,8 +116,8 @@
     {
       "jurisdiction": "SanDiego",
       "first": "2022-05-29",
-      "latest": "2026-12-13",
-      "rows": 238
+      "latest": "2026-12-20",
+      "rows": 239
     },
     {
       "jurisdiction": "Philadelphia",
@@ -223,41 +223,39 @@
       "method": "AR_LASSO",
       "variant": "local_only",
       "status": "experimental",
-      "predicted": 7.30111414,
-      "origin": "2026-12-13",
-      "target": "2026-12-27"
+      "predicted": 4.62733912,
+      "origin": "2026-12-20",
+      "target": "2027-01-03"
     },
     {
       "method": "NB_AR_LASSO",
       "variant": "local_only",
       "status": "experimental",
-      "predicted": 2.54833112,
-      "origin": "2026-12-13",
-      "target": "2026-12-27"
+      "predicted": 2.47355192,
+      "origin": "2026-12-20",
+      "target": "2027-01-03"
     },
     {
       "method": "ARIMA",
       "variant": "local_only",
       "status": "experimental",
-      "predicted": 2.64249027,
-      "origin": "2026-12-13",
-      "target": "2026-12-27"
+      "predicted": 4.35818403,
+      "origin": "2026-12-20",
+      "target": "2027-01-03"
     },
     {
       "method": "NAIVE",
       "variant": "local_only",
       "status": "experimental",
       "predicted": 1,
-      "origin": "2026-12-13",
-      "target": "2026-12-27"
+      "origin": "2026-12-20",
+      "target": "2027-01-03"
     },
     {
       "method": "VAR_LASSO",
       "variant": "reduced_9_series_mixed_source",
-      "status": "experimental",
-      "predicted": 0,
-      "origin": "2026-12-13",
-      "target": "2026-12-27"
+      "status": "failed",
+      "reason": "Incomplete shadow history for NewYorkCity"
     }
   ],
   "limitations": [
@@ -269,6 +267,6 @@
   "execution_route": "scheduled_github_actions_reference_fallback",
   "validation_status": "passed_existing_data_checks",
   "reference_code_commit": "6e52cefcc22198c9c0f34ea8e7d91a74f6b843f8",
-  "issue_relation": "current_week",
-  "eligible_for_future_forecast": false
+  "issue_relation": "future_week",
+  "eligible_for_future_forecast": true
 }
